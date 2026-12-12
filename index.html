@@ -22,16 +22,14 @@
     .bg-yard { background: linear-gradient(to bottom, #74b9ff 0%, #a29bfe 54%, #55efc4 54%, #00b894 100%); }
     .bg-street { background: linear-gradient(to bottom, #81ecec 0%, #74b9ff 52%, #55efc4 52%, #55efc4 62%, #dfe6e9 62%, #b2bec3 76%, #636e72 76%, #2d3436 100%); }
     .bg-school { background: linear-gradient(to bottom, #fef9e7 0%, #fcf3cf 66%, #d5a6bd 66%, #c27ba0 100%); }
-    .bg-canteen { background: linear-gradient(to bottom, #e8f8f5 0%, #d1f2eb 66%, #f5cba7 66%, #eb984e 100%); }
-    .bg-toilet { background: linear-gradient(to bottom, #ebf5fb 0%, #d6eaf8 66%, #aed6f1 66%, #85c1e9 100%); }
     .bg-excursion { background: linear-gradient(to bottom, #81ecec 0%, #74b9ff 58%, #ffeaa7 58%, #fdcb6e 100%); }
     .prop { position: absolute; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
-    .prop-label { background: rgba(255,255,255,0.92); padding: 2px 7px; border-radius: 8px; font-size: 11px; font-weight: bold; color: #2d3436; margin-top: 2px; }
-    .character { position: absolute; width: 105px; height: 145px; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; z-index: 6; transition: transform 0.2s; }
+    .prop-label { background: rgba(255,255,255,0.94); padding: 2px 7px; border-radius: 8px; font-size: 11px; font-weight: bold; color: #2d3436; margin-top: 2px; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+    .character { position: absolute; width: 92px; height: 145px; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; z-index: 6; transition: transform 0.2s; }
     .character.lying { transform: translate(-50%, -50%) rotate(90deg); }
     .character.dancing svg { animation: dance 0.5s infinite alternate ease-in-out; }
-    @keyframes dance { 0% { transform: translateY(0) rotate(-6deg); } 100% { transform: translateY(-10px) rotate(6deg); } }
-    .char-name { background: rgba(255,255,255,0.95); color: #2d3436; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 10px; margin-bottom: -4px; z-index: 2; }
+    @keyframes dance { 0% { transform: translateY(0) rotate(-5deg); } 100% { transform: translateY(-8px) rotate(5deg); } }
+    .char-name { background: rgba(255,255,255,0.95); color: #2d3436; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 10px; margin-bottom: -2px; z-index: 2; }
     .char-bubble { position: absolute; top: -32px; background: #fff; color: #2d3436; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; white-space: nowrap; z-index: 20; }
     .floating-actions { position: absolute; bottom: 10px; left: 6px; right: 6px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; z-index: 8; }
     .act-btn { background: rgba(255,255,255,0.96); border: 2px solid #a29bfe; color: #2d3436; padding: 6px 10px; border-radius: 14px; font-size: 12px; font-weight: bold; cursor: pointer; }
@@ -75,11 +73,11 @@
     <div class="money-badge">💰 <span id="st-money">200</span> ₽</div>
   </div>
   <div id="scene" class="bg-home-pink">
-    <div class="loc-title" id="loc-name">🏠 Комната Кати</div>
-    <div class="hint-drag">✋ Веди пальцем</div>
+    <div class="loc-title" id="loc-name">Комната Кати</div>
+    <div class="hint-drag">Веди пальцем</div>
     <div class="talk-popup" id="talk-popup">
       <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:13px;">
-        <span>💬 Разговор: <span id="talk-target">Алина</span></span>
+        <span>Разговор: <span id="talk-target">Алина</span></span>
         <button onclick="closeTalk()" style="border:none;border-radius:50%;width:22px;height:22px;">✕</button>
       </div>
       <div id="talk-reply" style="font-size:13px;color:#6c5ce7;font-weight:bold;">Привет, Катя!</div>
@@ -107,82 +105,117 @@
 <script>
   const def = {
     loc: 'home', roomTheme: 'bg-home-pink', outfit: 'default', food: 90, fun: 95, energy: 85, money: 200,
-    katyaX: 50, katyaY: 64, lying: false, dancing: false, walkingWithFriends: false, atDesk: false, nearbyChar: null,
+    katyaX: 50, katyaY: 64, lying: false, dancing: false, walkingWithFriends: false,
     ownedOutfits: ['default', 'school', 'dino', 'xmas'],
     backpackItems: ['📓 Тетрадка', '✏️ Пенал', '🖊️ Ручка', '📱 Телефон'],
     roomItems: ['🧸 Мишка', '🍎 Яблоко', '🍪 Печенье'],
     chats: {
-      'Школьный чат 🏫': [{ from: 'Эрика', text: 'Доброе утро, класс!' }, { from: 'Алина', text: 'Катя, садись рядом!' }],
-      'Алина': [{ from: 'Алина', text: 'Привет, Катя! 💖' }],
-      'Яна': [{ from: 'Яна', text: 'Привет солнышко! ☀️' }],
+      'Школьный чат': [{ from: 'Эрика', text: 'Доброе утро, класс!' }, { from: 'Алина', text: 'Катя, садись рядом!' }],
+      'Алина': [{ from: 'Алина', text: 'Привет, Катя!' }],
+      'Яна': [{ from: 'Яна', text: 'Привет солнышко!' }],
       'Микуэль': [{ from: 'Микуэль', text: 'Пойдём в ТЦ за вкусняшками!' }],
-      'Люмиэль': [{ from: 'Люмиэль', text: 'Привет... 💧' }],
-      'Кварц': [{ from: 'Кварц', text: 'Привет, Катя! ❤️' }]
+      'Люмиэль': [{ from: 'Люмиэль', text: 'Привет, Катя!' }],
+      'Кварц': [{ from: 'Кварц', text: 'Привет, Катя!' }]
     },
-    activeChat: 'Школьный чат 🏫', tiktokIndex: 0
+    activeChat: 'Школьный чат', tiktokIndex: 0
   };
-  let state = JSON.parse(localStorage.getItem('katya_v4')) || def;
+  let state = JSON.parse(localStorage.getItem('katya_v6')) || def;
   if (!state.ownedOutfits) state.ownedOutfits = ['default', 'school', 'dino', 'xmas'];
-  state.lying = false; state.dancing = false; state.atDesk = false; state.nearbyChar = null;
-  function save() { try { localStorage.setItem('katya_v4', JSON.stringify(state)); } catch(e){} }
+  state.lying = false; state.dancing = false;
+  function save() { try { localStorage.setItem('katya_v6', JSON.stringify(state)); } catch(e){} }
 
   function furnSVG(t) {
     if (t === 'bed') return '<svg width="130" height="85" viewBox="0 0 130 85"><rect x="6" y="12" width="12" height="68" rx="4" fill="#a0522d" stroke="#2d3436" stroke-width="2"/><rect x="112" y="32" width="12" height="48" rx="4" fill="#a0522d" stroke="#2d3436" stroke-width="2"/><rect x="14" y="46" width="102" height="22" rx="4" fill="#deb887" stroke="#2d3436" stroke-width="2"/><rect x="16" y="34" width="98" height="18" rx="6" fill="#fff"/><rect x="44" y="33" width="70" height="22" rx="6" fill="#fd79a8" stroke="#e84393" stroke-width="2"/><rect x="20" y="24" width="26" height="14" rx="6" fill="#ffeaa7"/></svg>';
     if (t === 'wardrobe') return '<svg width="95" height="125" viewBox="0 0 95 125"><rect x="10" y="8" width="75" height="110" rx="6" fill="#c89666" stroke="#2d3436" stroke-width="2"/><rect x="16" y="14" width="30" height="84" rx="3" fill="#e6b89c"/><rect x="49" y="14" width="30" height="84" rx="3" fill="#e6b89c"/><circle cx="42" cy="56" r="3" fill="#2d3436"/><circle cx="53" cy="56" r="3" fill="#2d3436"/></svg>';
+    if (t === 'fridge') return '<svg width="85" height="130" viewBox="0 0 85 130"><rect x="12" y="6" width="60" height="118" rx="8" fill="#dfe6e9" stroke="#2d3436" stroke-width="2"/><line x1="12" y1="52" x2="72" y2="52" stroke="#2d3436" stroke-width="2"/><rect x="20" y="22" width="4" height="20" rx="2" fill="#636e72"/><rect x="20" y="64" width="4" height="28" rx="2" fill="#636e72"/></svg>';
+    if (t === 'table') return '<svg width="115" height="80" viewBox="0 0 115 80"><rect x="10" y="26" width="95" height="12" rx="4" fill="#c89666" stroke="#2d3436" stroke-width="2"/><rect x="20" y="38" width="10" height="38" fill="#a0522d" stroke="#2d3436" stroke-width="2"/><rect x="85" y="38" width="10" height="38" fill="#a0522d" stroke="#2d3436" stroke-width="2"/><ellipse cx="45" cy="22" rx="14" ry="5" fill="#fff" stroke="#b2bec3" stroke-width="1.5"/><rect x="70" y="12" width="12" height="14" rx="2" fill="#ff7675" stroke="#2d3436" stroke-width="1.5"/></svg>';
+    if (t === 'desk') return '<svg width="85" height="72" viewBox="0 0 85 72"><rect x="6" y="22" width="73" height="10" rx="3" fill="#deb887" stroke="#2d3436" stroke-width="2"/><rect x="14" y="32" width="8" height="36" fill="#a0522d" stroke="#2d3436" stroke-width="2"/><rect x="63" y="32" width="8" height="36" fill="#a0522d" stroke="#2d3436" stroke-width="2"/><rect x="22" y="14" width="22" height="8" rx="1" fill="#fff" stroke="#0984e3" stroke-width="1.5"/><rect x="50" y="16" width="16" height="6" rx="2" fill="#fd79a8"/></svg>';
+    if (t === 'swing') return '<svg width="105" height="125" viewBox="0 0 105 125"><line x1="22" y1="12" x2="10" y2="118" stroke="#e17055" stroke-width="5" stroke-linecap="round"/><line x1="83" y1="12" x2="95" y2="118" stroke="#e17055" stroke-width="5" stroke-linecap="round"/><line x1="16" y1="12" x2="89" y2="12" stroke="#d63031" stroke-width="6" stroke-linecap="round"/><line x1="38" y1="12" x2="38" y2="85" stroke="#636e72" stroke-width="2"/><line x1="67" y1="12" x2="67" y2="85" stroke="#636e72" stroke-width="2"/><rect x="30" y="85" width="45" height="8" rx="3" fill="#fdcb6e" stroke="#2d3436" stroke-width="2"/></svg>';
+    if (t === 'mall') return '<svg width="120" height="110" viewBox="0 0 120 110"><rect x="10" y="20" width="100" height="85" rx="6" fill="#ffeaa7" stroke="#2d3436" stroke-width="2"/><rect x="10" y="12" width="100" height="16" rx="4" fill="#ff7675" stroke="#2d3436" stroke-width="2"/><rect x="22" y="38" width="26" height="28" rx="3" fill="#81ecec" stroke="#2d3436" stroke-width="1.5"/><rect x="72" y="38" width="26" height="28" rx="3" fill="#81ecec" stroke="#2d3436" stroke-width="1.5"/><rect x="46" y="72" width="28" height="33" rx="3" fill="#74b9ff" stroke="#2d3436" stroke-width="2"/></svg>';
     return '<svg width="90" height="125" viewBox="0 0 90 125"><rect x="38" y="65" width="14" height="55" rx="4" fill="#8d5b4c" stroke="#2d3436" stroke-width="2"/><circle cx="45" cy="45" r="30" fill="#00b894" stroke="#2d3436" stroke-width="2"/><circle cx="28" cy="55" r="20" fill="#55efc4"/><circle cx="62" cy="55" r="20" fill="#55efc4"/></svg>';
   }
 
   function katyaSVG() {
     const bp = state.loc !== 'home' && state.loc !== 'kitchen';
-    let dc = '#2b59c3', pc = '#fff', hat = '';
-    if (state.outfit === 'dino') { dc = '#00b894'; pc = '#00b894'; hat = '<path d="M35,16 L40,6 L45,15 L50,5 L55,15 L60,6 L65,16 Z" fill="#00b894"/>'; }
-    else if (state.outfit === 'xmas') { dc = '#d63031'; hat = '<path d="M32,20 L50,2 L68,20 Z" fill="#d63031"/><circle cx="50" cy="2" r="5" fill="#fff"/>'; }
+    let dc = '#2d55b4', pc = '#ffffff', hat = '';
+    if (state.outfit === 'dino') { dc = '#00b894'; pc = '#00b894'; hat = '<path d="M35,13 L40,4 L45,12 L50,3 L55,12 L60,4 L65,13 Z" fill="#00b894"/>'; }
+    else if (state.outfit === 'xmas') { dc = '#d63031'; hat = '<path d="M32,16 L50,1 L68,16 Z" fill="#d63031"/><circle cx="50" cy="1" r="4" fill="#fff"/>'; }
     else if (state.outfit === 'school') { dc = '#34495e'; pc = '#2c3e50'; }
-    else if (state.outfit === 'princess') { dc = '#fd79a8'; pc = '#ffeaa7'; hat = '<polygon points="36,18 42,8 50,16 58,8 64,18" fill="#ffeaa7"/>'; }
-    else if (state.outfit === 'cat') { dc = '#6c5ce7'; pc = '#a29bfe'; hat = '<polygon points="28,24 34,8 44,20" fill="#6c5ce7"/><polygon points="72,24 66,8 56,20" fill="#6c5ce7"/>'; }
-    else if (state.outfit === 'unicorn') { dc = '#81ecec'; pc = '#fab1a0'; hat = '<polygon points="46,18 50,2 54,18" fill="#ffeaa7"/>'; }
-    return '<svg width="105" height="135" viewBox="0 0 100 130">' + (bp ? '<rect x="24" y="66" width="52" height="36" rx="10" fill="#ff7675" stroke="#2d3436" stroke-width="2" onclick="openModal(\'backpack\')"/>' : '') + '<path d="M26,28 Q12,35 16,65 Q24,62 28,50 Z" fill="#b57c4a" stroke="#2d3436" stroke-width="2"/><path d="M74,28 Q88,35 84,65 Q76,62 72,50 Z" fill="#b57c4a" stroke="#2d3436" stroke-width="2"/><rect x="36" y="96" width="11" height="26" rx="5" fill="' + pc + '" stroke="#2d3436" stroke-width="2"/><rect x="53" y="96" width="11" height="26" rx="5" fill="' + pc + '" stroke="#2d3436" stroke-width="2"/><path d="M35,68 L65,68 L72,100 L28,100 Z" fill="' + dc + '" stroke="#2d3436" stroke-width="2"/><ellipse cx="50" cy="44" rx="26" ry="23" fill="#f7d3ba" stroke="#2d3436" stroke-width="2"/><path d="M24,42 Q24,16 50,18 Q76,16 76,42 Q66,30 50,32 Q34,30 24,42 Z" fill="#b57c4a" stroke="#2d3436" stroke-width="2"/>' + hat + '<circle cx="39" cy="45" r="8" fill="#1b43cc"/><circle cx="36" cy="42" r="2.5" fill="#fff"/><circle cx="61" cy="45" r="8" fill="#1b43cc"/><circle cx="58" cy="42" r="2.5" fill="#fff"/><path d="M46,55 Q50,58 54,55" fill="none" stroke="#2d3436" stroke-width="2"/></svg>';
+    else if (state.outfit === 'princess') { dc = '#fd79a8'; pc = '#ffeaa7'; hat = '<polygon points="36,15 42,6 50,14 58,6 64,15" fill="#ffeaa7" stroke="#e17055" stroke-width="1.5"/>'; }
+    else if (state.outfit === 'cat') { dc = '#6c5ce7'; pc = '#a29bfe'; hat = '<polygon points="28,20 34,5 44,17" fill="#6c5ce7"/><polygon points="72,20 66,5 56,17" fill="#6c5ce7"/>'; }
+    else if (state.outfit === 'unicorn') { dc = '#81ecec'; pc = '#fab1a0'; hat = '<polygon points="46,15 50,1 54,15" fill="#ffeaa7"/>'; }
+    return '<svg width="92" height="145" viewBox="0 0 100 165">' +
+      (bp ? '<rect x="24" y="64" width="52" height="36" rx="10" fill="#ff7675" stroke="#1e1e1e" stroke-width="2" onclick="openModal(\'backpack\')"/>' : '') +
+      '<path d="M27,20 Q12,24 16,66 L22,55 L26,68 L29,44 Z" fill="#c08a50" stroke="#1e1e1e" stroke-width="2"/>' +
+      '<path d="M73,20 Q88,24 84,66 L78,55 L74,68 L71,44 Z" fill="#c08a50" stroke="#1e1e1e" stroke-width="2"/>' +
+      '<path d="M36,104 L48,104 L47,156 L31,156 Q31,134 36,104 Z" fill="' + pc + '" stroke="#1e1e1e" stroke-width="2"/>' +
+      '<path d="M52,104 L64,104 Q69,134 69,156 L53,156 Z" fill="' + pc + '" stroke="#1e1e1e" stroke-width="2"/>' +
+      '<path d="M31,153 Q39,150 47,153" fill="none" stroke="#1e1e1e" stroke-width="1.5"/>' +
+      '<path d="M53,153 Q61,150 69,153" fill="none" stroke="#1e1e1e" stroke-width="1.5"/>' +
+      '<path d="M36,64 L64,64 L71,105 Q67,110 62,105 Q56,110 50,105 Q44,110 38,105 Q33,110 29,105 Z" fill="' + dc + '" stroke="#1e1e1e" stroke-width="2"/>' +
+      '<polygon points="44,61 50,69 50,62" fill="#fff" stroke="#1e1e1e" stroke-width="1.5"/>' +
+      '<polygon points="56,61 50,69 50,62" fill="#fff" stroke="#1e1e1e" stroke-width="1.5"/>' +
+      '<path d="M36,68 L24,84 L17,67" fill="none" stroke="' + dc + '" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M64,68 L76,84 L83,67" fill="none" stroke="' + dc + '" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="17" cy="63" r="6" fill="#f3cbb2" stroke="#1e1e1e" stroke-width="1.8"/>' +
+      '<circle cx="83" cy="63" r="6" fill="#f3cbb2" stroke="#1e1e1e" stroke-width="1.8"/>' +
+      '<rect x="46" y="55" width="8" height="8" fill="#f3cbb2" stroke="#1e1e1e" stroke-width="1.5"/>' +
+      '<ellipse cx="50" cy="36" rx="24" ry="20" fill="#f3cbb2" stroke="#1e1e1e" stroke-width="2"/>' +
+      '<path d="M26,35 Q26,12 50,14 Q74,12 74,35 Q62,25 50,24 Q38,25 26,35 Z" fill="#c08a50" stroke="#1e1e1e" stroke-width="2"/>' +
+      '<path d="M29,33 Q38,31 46,24" fill="none" stroke="#8c5d2e" stroke-width="1.6"/>' +
+      '<path d="M71,33 Q62,31 54,24" fill="none" stroke="#8c5d2e" stroke-width="1.6"/>' +
+      hat +
+      '<ellipse cx="39" cy="39" rx="6.5" ry="5.5" fill="#fff" stroke="#1e1e1e" stroke-width="1.8"/>' +
+      '<circle cx="39" cy="39" r="4.5" fill="#174c4f"/><circle cx="39" cy="39" r="3" fill="#091518"/><circle cx="37.5" cy="37.5" r="1.3" fill="#fff"/>' +
+      '<path d="M32,36 L46,36" stroke="#1e1e1e" stroke-width="2"/>' +
+      '<path d="M35,44 L34,47 M39,45 L39,48 M43,44 L44,47" stroke="#1e1e1e" stroke-width="1.4"/>' +
+      '<ellipse cx="61" cy="39" rx="6.5" ry="5.5" fill="#fff" stroke="#1e1e1e" stroke-width="1.8"/>' +
+      '<circle cx="61" cy="39" r="4.5" fill="#174c4f"/><circle cx="61" cy="39" r="3" fill="#091518"/><circle cx="59.5" cy="37.5" r="1.3" fill="#fff"/>' +
+      '<path d="M54,36 L68,36" stroke="#1e1e1e" stroke-width="2"/>' +
+      '<path d="M57,44 L56,47 M61,45 L61,48 M65,44 L66,47" stroke="#1e1e1e" stroke-width="1.4"/>' +
+      '<path d="M47,50 Q48.5,52 50,50 Q51.5,52 53,50" fill="none" stroke="#1e1e1e" stroke-width="1.6" stroke-linecap="round"/>' +
+    '</svg>';
   }
 
   function friendSVG(t) {
-    if (t === 'alina') return '<svg width="105" height="135" viewBox="0 0 100 130"><path d="M20,30 Q12,85 22,115 L78,115 Q88,85 80,30 Z" fill="#d3793c"/><path d="M32,90 L68,90 L74,104 L26,104 Z" fill="#0984e3"/><rect x="35" y="68" width="30" height="24" rx="6" fill="#fd79a8"/><circle cx="50" cy="80" r="4" fill="#fff"/><ellipse cx="50" cy="44" rx="25" ry="22" fill="#f7d3ba"/><path d="M24,42 Q26,16 50,16 Q74,16 76,42 Z" fill="#d3793c"/><circle cx="39" cy="45" r="6" fill="#2d3436"/><circle cx="61" cy="45" r="6" fill="#2d3436"/></svg>';
-    if (t === 'yana') return '<svg width="105" height="135" viewBox="0 0 100 130"><rect x="37" y="66" width="26" height="36" rx="10" fill="#ffeaa7"/><circle cx="50" cy="42" r="23" fill="#fdcb6e"/><circle cx="40" cy="43" r="6" fill="#2d3436"/><path d="M55,43 Q61,38 67,43" fill="none" stroke="#2d3436" stroke-width="2.5"/></svg>';
-    if (t === 'mikuel') return '<svg width="105" height="135" viewBox="0 0 100 130"><rect x="18" y="34" width="14" height="65" rx="7" fill="#81ecec"/><rect x="68" y="34" width="14" height="65" rx="7" fill="#81ecec"/><path d="M35,68 L65,68 L72,98 L28,98 Z" fill="#2d3436"/><ellipse cx="50" cy="44" rx="25" ry="22" fill="#dff9fb"/><circle cx="39" cy="45" r="7" fill="#006266"/><circle cx="61" cy="45" r="7" fill="#006266"/></svg>';
-    if (t === 'lumiel') return '<svg width="105" height="135" viewBox="0 0 100 130"><rect x="37" y="66" width="26" height="36" rx="11" fill="#0984e3"/><circle cx="50" cy="43" r="22" fill="#74b9ff"/><circle cx="40" cy="44" r="6" fill="#0a3d62"/><circle cx="60" cy="44" r="6" fill="#0a3d62"/></svg>';
-    if (t === 'quartz') return '<svg width="105" height="135" viewBox="0 0 100 130"><ellipse cx="26" cy="86" rx="16" ry="12" fill="#ff7675"/><rect x="38" y="66" width="24" height="36" rx="10" fill="#d63031"/><circle cx="50" cy="43" r="22" fill="#ff7675"/><circle cx="40" cy="44" r="6" fill="#b33939"/><circle cx="60" cy="44" r="6" fill="#b33939"/></svg>';
-    return '<svg width="110" height="140" viewBox="0 0 100 130"><polygon points="28,26 34,10 44,22" fill="#d63031"/><polygon points="72,26 66,10 56,22" fill="#d63031"/><path d="M32,88 L68,88 L74,98 L26,98 Z" fill="#fff"/><rect x="35" y="64" width="30" height="25" rx="6" fill="#2d3436"/><circle cx="50" cy="42" r="23" fill="#d63031"/><circle cx="40" cy="43" r="5" fill="#fff"/><circle cx="60" cy="43" r="5" fill="#fff"/></svg>';
+    if (t === 'alina') return '<svg width="95" height="135" viewBox="0 0 100 130"><path d="M20,30 Q12,85 22,115 L78,115 Q88,85 80,30 Z" fill="#d3793c" stroke="#2d3436" stroke-width="2"/><rect x="36" y="96" width="11" height="26" rx="5" fill="#f7d3ba"/><rect x="53" y="96" width="11" height="26" rx="5" fill="#f7d3ba"/><line x1="35" y1="72" x2="20" y2="86" stroke="#f7d3ba" stroke-width="6" stroke-linecap="round"/><line x1="65" y1="72" x2="80" y2="86" stroke="#f7d3ba" stroke-width="6" stroke-linecap="round"/><path d="M32,90 L68,90 L74,104 L26,104 Z" fill="#0984e3"/><rect x="35" y="68" width="30" height="24" rx="6" fill="#fd79a8"/><circle cx="50" cy="80" r="4" fill="#fff"/><ellipse cx="50" cy="44" rx="25" ry="22" fill="#f7d3ba" stroke="#2d3436" stroke-width="2"/><path d="M24,42 Q26,16 50,16 Q74,16 76,42 L66,32 L58,40 L50,31 L42,40 L34,32 Z" fill="#d3793c" stroke="#2d3436" stroke-width="2"/><polygon points="32,20 38,14 40,22" fill="#ffeaa7"/><circle cx="39" cy="45" r="6" fill="#2d3436"/><circle cx="37" cy="43" r="2" fill="#fff"/><circle cx="61" cy="45" r="6" fill="#2d3436"/><circle cx="59" cy="43" r="2" fill="#fff"/></svg>';
+    if (t === 'yana') return '<svg width="95" height="135" viewBox="0 0 100 130"><path d="M26,35 Q18,65 26,80 Q32,75 34,95 L66,95 Q68,75 74,80 Q82,65 74,35 Z" fill="#fdcb6e" stroke="#e17055" stroke-width="2"/><rect x="37" y="92" width="10" height="28" rx="5" fill="#ffeaa7"/><rect x="53" y="92" width="10" height="28" rx="5" fill="#ffeaa7"/><rect x="37" y="66" width="26" height="28" rx="10" fill="#ffeaa7" stroke="#e17055" stroke-width="2"/><circle cx="50" cy="42" r="23" fill="#ffeaa7" stroke="#e17055" stroke-width="2"/><path d="M27,36 Q32,18 50,18 Q68,18 73,36 Q62,28 50,30 Q38,28 27,36 Z" fill="#fdcb6e"/><circle cx="40" cy="43" r="6" fill="#2d3436"/><circle cx="38" cy="41" r="2" fill="#fff"/><path d="M55,43 Q61,38 67,43" fill="none" stroke="#2d3436" stroke-width="2.5"/></svg>';
+    if (t === 'mikuel') return '<svg width="95" height="135" viewBox="0 0 100 130"><rect x="18" y="34" width="14" height="65" rx="7" fill="#81ecec" stroke="#00cec9" stroke-width="2"/><rect x="68" y="34" width="14" height="65" rx="7" fill="#81ecec" stroke="#00cec9" stroke-width="2"/><polygon points="22,22 34,28 22,34" fill="#e17055"/><polygon points="78,22 66,28 78,34" fill="#e17055"/><rect x="37" y="95" width="10" height="26" rx="5" fill="#e17055"/><rect x="53" y="95" width="10" height="26" rx="5" fill="#e17055"/><path d="M35,68 L65,68 L72,98 L28,98 Z" fill="#2d3436" stroke="#e17055" stroke-width="2"/><ellipse cx="50" cy="44" rx="25" ry="22" fill="#dff9fb" stroke="#00cec9" stroke-width="2"/><path d="M25,40 Q30,20 50,20 Q70,20 75,40 Q62,30 50,32 Q38,30 25,40 Z" fill="#81ecec"/><circle cx="39" cy="45" r="7" fill="#006266"/><circle cx="37" cy="43" r="2" fill="#fff"/><circle cx="61" cy="45" r="7" fill="#006266"/><circle cx="59" cy="43" r="2" fill="#fff"/></svg>';
+    if (t === 'lumiel') return '<svg width="95" height="135" viewBox="0 0 100 130"><path d="M22,45 Q15,65 28,62 Q35,65 50,62 Q65,65 72,62 Q85,65 78,45 Q75,18 50,18 Q25,18 22,45 Z" fill="#0984e3"/><rect x="37" y="92" width="10" height="28" rx="5" fill="#74b9ff"/><rect x="53" y="92" width="10" height="28" rx="5" fill="#74b9ff"/><rect x="37" y="66" width="26" height="28" rx="11" fill="#0984e3"/><circle cx="50" cy="43" r="22" fill="#74b9ff" stroke="#0984e3" stroke-width="2"/><path d="M28,38 Q35,18 50,18 Q65,18 72,38 Q60,28 50,30 Q40,28 28,38 Z" fill="#0984e3"/><circle cx="40" cy="44" r="6" fill="#0a3d62"/><circle cx="38" cy="42" r="2" fill="#fff"/><circle cx="60" cy="44" r="6" fill="#0a3d62"/><circle cx="58" cy="42" r="2" fill="#fff"/></svg>';
+    if (t === 'quartz') return '<svg width="95" height="135" viewBox="0 0 100 130"><ellipse cx="26" cy="86" rx="16" ry="12" fill="#ff7675" stroke="#d63031" stroke-width="2"/><rect x="38" y="92" width="9" height="26" rx="4" fill="#d63031"/><rect x="53" y="92" width="9" height="26" rx="4" fill="#d63031"/><rect x="38" y="66" width="24" height="28" rx="10" fill="#d63031"/><circle cx="50" cy="43" r="22" fill="#ff7675" stroke="#d63031" stroke-width="2"/><path d="M28,38 Q35,18 50,18 Q65,18 72,38 Q60,28 50,30 Q40,28 28,38 Z" fill="#d63031"/><circle cx="40" cy="44" r="6" fill="#b33939"/><circle cx="38" cy="42" r="2" fill="#fff"/><circle cx="60" cy="44" r="6" fill="#b33939"/><circle cx="58" cy="42" r="2" fill="#fff"/></svg>';
+    return '<svg width="100" height="140" viewBox="0 0 100 130"><polygon points="28,26 34,10 44,22" fill="#d63031" stroke="#2d3436" stroke-width="2"/><polygon points="72,26 66,10 56,22" fill="#d63031" stroke="#2d3436" stroke-width="2"/><rect x="35" y="94" width="12" height="28" rx="5" fill="#fff" stroke="#2d3436" stroke-width="2"/><rect x="53" y="94" width="12" height="28" rx="5" fill="#fff" stroke="#2d3436" stroke-width="2"/><path d="M32,88 L68,88 L74,98 L26,98 Z" fill="#fff" stroke="#2d3436" stroke-width="2"/><rect x="35" y="64" width="30" height="25" rx="6" fill="#2d3436"/><circle cx="50" cy="42" r="23" fill="#d63031" stroke="#2d3436" stroke-width="2"/><path d="M28,38 Q35,18 50,18 Q65,18 72,38 L62,28 L50,34 L38,28 Z" fill="#b33939"/><circle cx="40" cy="43" r="5.5" fill="#fff"/><circle cx="40" cy="43" r="3" fill="#2d3436"/><circle cx="60" cy="43" r="5.5" fill="#fff"/><circle cx="60" cy="43" r="3" fill="#2d3436"/></svg>';
   }
 
   function renderScene() {
     const sc = document.getElementById('scene'), w = document.getElementById('world-objects'), act = document.getElementById('floating-actions'), ln = document.getElementById('loc-name');
     document.getElementById('katya-svg').innerHTML = katyaSVG();
     const kEl = document.getElementById('katya'); kEl.style.left = state.katyaX + '%'; kEl.style.top = state.katyaY + '%';
-    w.innerHTML = ''; act.innerHTML = ''; state.atDesk = false;
+    w.innerHTML = ''; act.innerHTML = '';
     if (state.loc === 'home') {
-      sc.className = state.roomTheme; ln.textContent = '🏠 Комната Кати';
+      sc.className = state.roomTheme; ln.textContent = 'Комната Кати';
       w.innerHTML = '<div class="prop" style="left:6%;top:46%;" onclick="lieDown()">' + furnSVG('bed') + '<div class="prop-label">Кровать</div></div><div class="prop" style="right:6%;top:32%;" onclick="openModal(\'wardrobe\')">' + furnSVG('wardrobe') + '<div class="prop-label">Шкаф</div></div><div class="prop" style="right:28%;top:56%;" onclick="openModal(\'backpack\')"><div style="font-size:34px;">🎒</div><div class="prop-label">Рюкзак</div></div>';
       act.innerHTML = '<button class="act-btn" onclick="openModal(\'wardrobe\')">👗 Гардероб</button><button class="act-btn" onclick="openModal(\'repair\')">🎨 Ремонт</button><button class="act-btn" onclick="lieDown()">🛌 Лечь</button><button class="act-btn" onclick="openModal(\'phone\')">📱 Телефон</button><button class="act-btn" onclick="openModal(\'homework\')">📚 Уроки</button>';
     } else if (state.loc === 'street') {
-      sc.className = 'bg-street'; ln.textContent = '🌳 Улица и ТЦ';
-      w.innerHTML = '<div style="position:absolute;top:15%;left:20%;font-size:34px;">☁️</div><div style="position:absolute;top:13%;right:22%;font-size:38px;">☁️</div><div class="prop" style="left:4%;top:34%;">' + furnSVG('tree') + '</div><div class="prop" style="right:4%;top:34%;">' + furnSVG('tree') + '</div><div class="prop" style="left:36%;top:34%;" onclick="openModal(\'mall\',\'outfits\')"><div style="font-size:46px;">🏬</div><div class="prop-label">Магазин ТЦ</div></div><div style="position:absolute;top:82%;left:10%;right:10%;height:8px;background:repeating-linear-gradient(to right,#fff 0,#fff 28px,transparent 28px,transparent 52px);"></div>';
+      sc.className = 'bg-street'; ln.textContent = 'Улица и ТЦ';
+      w.innerHTML = '<div style="position:absolute;top:15%;left:20%;font-size:34px;">☁️</div><div style="position:absolute;top:13%;right:22%;font-size:38px;">☁️</div><div class="prop" style="left:4%;top:34%;">' + furnSVG('tree') + '</div><div class="prop" style="right:4%;top:34%;">' + furnSVG('tree') + '</div><div class="prop" style="left:33%;top:30%;" onclick="openModal(\'mall\',\'outfits\')">' + furnSVG('mall') + '<div class="prop-label">Магазин ТЦ</div></div><div style="position:absolute;top:82%;left:10%;right:10%;height:8px;background:repeating-linear-gradient(to right,#fff 0,#fff 28px,transparent 28px,transparent 52px);"></div>';
       if (state.walkingWithFriends) { addFriend('alina', 'Алина', 26, 68); addFriend('mikuel', 'Микуэль', 76, 68); }
       act.innerHTML = '<button class="act-btn" onclick="openModal(\'mall\',\'outfits\')">🛍️ Магазин ТЦ</button><button class="act-btn" onclick="toggleWalk()">👯 С друзьями</button><button class="act-btn" onclick="goLocation(\'kitchen\')">🍳 На кухню</button><button class="act-btn" onclick="openModal(\'phone\')">📱 Телефон</button>';
     } else if (state.loc === 'kitchen') {
-      sc.className = 'bg-kitchen'; ln.textContent = '🍳 Кухня';
-      w.innerHTML = '<div class="prop" style="left:12%;top:38%;" onclick="eatMeal(\'Каша 🥣\',25)"><div style="font-size:52px;">🧊</div><div class="prop-label">Холодильник</div></div><div class="prop" style="right:14%;top:48%;" onclick="eatMeal(\'Блинчики 🥞\',25)"><div style="font-size:50px;">🍽️</div><div class="prop-label">Стол</div></div>';
+      sc.className = 'bg-kitchen'; ln.textContent = 'Кухня Кати';
+      w.innerHTML = '<div class="prop" style="left:10%;top:32%;" onclick="eatMeal(\'Каша 🥣\',25)">' + furnSVG('fridge') + '<div class="prop-label">Холодильник</div></div><div class="prop" style="right:10%;top:46%;" onclick="eatMeal(\'Блинчики 🥞\',25)">' + furnSVG('table') + '<div class="prop-label">Стол с едой</div></div>';
       act.innerHTML = '<button class="act-btn" onclick="eatMeal(\'Завтрак 🥞\',25)">🥞 Покушать</button><button class="act-btn" onclick="openModal(\'phone\')">📱 Телефон</button>';
     } else if (state.loc === 'yard') {
-      sc.className = 'bg-yard'; ln.textContent = '🛝 Площадка';
-      w.innerHTML = '<div class="prop" style="left:14%;top:38%;" onclick="swingAct()"><div style="font-size:52px;">⛓️</div><div class="prop-label">Качели</div></div>';
+      sc.className = 'bg-yard'; ln.textContent = 'Площадка у дома';
+      w.innerHTML = '<div class="prop" style="left:10%;top:32%;" onclick="swingAct()">' + furnSVG('swing') + '<div class="prop-label">Качели</div></div>';
       if (state.walkingWithFriends) { addFriend('alina', 'Алина', 25, 66); addFriend('yana', 'Яна', 78, 66); }
       act.innerHTML = '<button class="act-btn" onclick="swingAct()">🛝 Качаться</button><button class="act-btn" onclick="toggleWalk()">👯 С друзьями</button><button class="act-btn" onclick="openModal(\'phone\')">📱 Телефон</button>';
     } else if (state.loc === 'school') {
-      sc.className = 'bg-school'; ln.textContent = '🏫 Школьный класс';
-      w.innerHTML = '<div class="prop" style="left:6%;top:32%;" onclick="openModal(\'erika\')"><div style="font-size:34px;">🪑🖊️</div><div class="prop-label">Стол Эрики</div></div><div class="prop" style="left:64%;top:64%;" onclick="openModal(\'homework\')"><div style="font-size:36px;">🪵📓</div><div class="prop-label">Парта Кати</div></div><div class="prop" style="left:85%;top:64%;"><div style="font-size:36px;">🪵📘</div><div class="prop-label">Парта Алины</div></div>';
-      addFriend('erika', 'Эрика', 16, 48); addFriend('mikuel', 'Микуэль', 36, 44); addFriend('lumiel', 'Люмиэль', 44, 68); addFriend('quartz', 'Кварц', 18, 70); addFriend('alina', 'Алина', 85, 48); addFriend('yana', 'Яна', 56, 44);
+      sc.className = 'bg-school'; ln.textContent = 'Школьный класс';
+      w.innerHTML = '<div class="prop" style="left:4%;top:30%;" onclick="openModal(\'erika\')">' + furnSVG('desk') + '<div class="prop-label">Стол Эрики</div></div><div class="prop" style="left:58%;top:62%;" onclick="openModal(\'homework\')">' + furnSVG('desk') + '<div class="prop-label">Парта Кати</div></div><div class="prop" style="left:80%;top:62%;">' + furnSVG('desk') + '<div class="prop-label">Парта Алины</div></div>';
+      addFriend('erika', 'Эрика', 16, 48); addFriend('mikuel', 'Микуэль', 36, 44); addFriend('lumiel', 'Люмиэль', 42, 68); addFriend('quartz', 'Кварц', 18, 70); addFriend('alina', 'Алина', 85, 48); addFriend('yana', 'Яна', 56, 44);
       act.innerHTML = '<button class="act-btn" onclick="openModal(\'homework\')">📝 Уроки</button><button class="act-btn" onclick="openModal(\'erika\')">👩‍🏫 Эрика</button><button class="act-btn" onclick="openModal(\'phone\')">📱 Телефон</button>';
     } else if (state.loc === 'excursion') {
-      sc.className = 'bg-excursion'; ln.textContent = '🚌 Экскурсия';
+      sc.className = 'bg-excursion'; ln.textContent = 'Экскурсия';
       addFriend('erika', 'Эрика', 34, 52); addFriend('alina', 'Алина', 76, 62);
       act.innerHTML = '<button class="act-btn" onclick="swingAct()">🎡 Кататься</button><button class="act-btn" onclick="goLocation(\'home\')">🏠 Домой</button>';
     }
