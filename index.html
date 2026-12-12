@@ -26,11 +26,11 @@
     .bg-excursion { background: linear-gradient(to bottom, #81ecec 0%, #74b9ff 58%, #ffeaa7 58%, #fdcb6e 100%); }
     .prop { position: absolute; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
     .prop-label { background: rgba(255,255,255,0.92); padding: 2px 7px; border-radius: 8px; font-size: 11px; font-weight: bold; color: #2d3436; margin-top: 2px; }
-    .character { position: absolute; width: 110px; height: 150px; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; z-index: 6; transition: transform 0.2s; }
+    .character { position: absolute; width: 105px; height: 145px; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; z-index: 6; transition: transform 0.2s; }
     .character.lying { transform: translate(-50%, -50%) rotate(90deg); }
     .character.dancing svg { animation: dance 0.5s infinite alternate ease-in-out; }
     @keyframes dance { 0% { transform: translateY(0) rotate(-6deg); } 100% { transform: translateY(-10px) rotate(6deg); } }
-    .char-name { background: rgba(255,255,255,0.95); color: #2d3436; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 10px; margin-bottom: -4px; z-index: 2; box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+    .char-name { background: rgba(255,255,255,0.95); color: #2d3436; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 10px; margin-bottom: -4px; z-index: 2; box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
     .char-bubble { position: absolute; top: -32px; background: #fff; color: #2d3436; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.2); z-index: 20; }
     .floating-actions { position: absolute; bottom: 10px; left: 6px; right: 6px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; z-index: 8; }
     .act-btn { background: rgba(255,255,255,0.96); border: 2px solid #a29bfe; color: #2d3436; padding: 6px 10px; border-radius: 14px; font-size: 12px; font-weight: bold; cursor: pointer; }
@@ -58,6 +58,8 @@
     .tiktok-card { flex: 1; color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; text-align: center; position: relative; touch-action: none; }
     .talk-popup { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); width: 92%; background: rgba(255,255,255,0.97); border: 2px solid #6c5ce7; border-radius: 16px; padding: 10px; z-index: 30; display: none; flex-direction: column; gap: 6px; }
     .talk-popup.show { display: flex; }
+    .cake-preview { background: #fff0f6; border: 2px dashed #fd79a8; border-radius: 16px; padding: 14px; text-align: center; font-size: 38px; min-height: 90px; }
+    .photo-booth { background: linear-gradient(135deg, #ffeaa7, #fab1a0); border: 4px solid #fff; border-radius: 16px; padding: 14px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
   </style>
 </head>
 <body>
@@ -103,13 +105,14 @@
   </div>
 </div>
 <script>
-  const state = {
+  const defaultState = {
     loc: 'home', roomTheme: 'bg-home-pink', outfit: 'default',
     food: 90, fun: 95, energy: 85, money: 150,
     katyaX: 50, katyaY: 64, lying: false, dancing: false,
     walkingWithFriends: false, atDesk: false, nearbyChar: null,
     backpackItems: ['📓 Тетрадка', '✏️ Пенал', '🖊️ Ручка', '📱 Телефон'],
     roomItems: ['🧸 Мишка', '🍎 Яблоко', '🍪 Печенье'],
+    photos: ['📸 Катя и Алина в парке!'],
     chats: {
       'Школьный чат 🏫': [
         { from: 'Эрика', text: 'Всем доброе утро! Не забудьте учебники!' },
@@ -126,11 +129,24 @@
     activeChat: 'Школьный чат 🏫', tiktokIndex: 0
   };
 
+  let state = JSON.parse(localStorage.getItem('katya_world_save_v2')) || defaultState;
+  state.lying = false; state.dancing = false; state.atDesk = false; state.nearbyChar = null;
+
+  function saveGame() {
+    try { localStorage.setItem('katya_world_save_v2', JSON.stringify(state)); } catch (e) {}
+  }
+
   const tiktokVideos = [
     { author: '@katya_cute', text: 'Танцуем с Алиной и Яной на перемене! 💃✨', bg: 'linear-gradient(135deg, #6c5ce7, #fd79a8)', likes: 124 },
     { author: '@miku_jelly', text: 'Обзор самых вкусных пончиков из магазина 🍩😋', bg: 'linear-gradient(135deg, #00cec9, #0984e3)', likes: 340 },
     { author: '@quartz_red', text: 'Кто выше раскачается на качелях у дома?! 🛝🔥', bg: 'linear-gradient(135deg, #d63031, #e17055)', likes: 215 },
     { author: '@yana_sun', text: 'Солнечное настроение каждый день ☀️💛', bg: 'linear-gradient(135deg, #fdcb6e, #e17055)', likes: 512 }
+  ];
+
+  const melodyQuiz = [
+    { notes: '🎶 До — Ми — Соль — До! (Весёлая зарядка)', options: ['Утренняя зарядка 🏃‍♀️', 'Колыбельная 🌙', 'Звонок на урок 🔔'], answer: 0 },
+    { notes: '🎵 Соль — Ми — Ми — Фа — Ре — Ре! (Зимняя песенка)', options: ['В лесу родилась ёлочка 🎄', 'Танец маленьких утят 🦆', 'Пусть бегут неуклюже 🎂'], answer: 0 },
+    { notes: '🎶 Ля — Ля — Си — До — Си — Ля! (Школьный вальс)', options: ['Школьный звонок 🔔', 'Песенка про лето ☀️', 'Космический полёт 🚀'], answer: 0 }
   ];
 
   function renderKatyaSVG() {
@@ -141,7 +157,7 @@
     if (state.outfit === 'dino') { dressColor = '#00b894'; pantsColor = '#00b894'; hat = '<path d="M35,16 L40,6 L45,15 L50,5 L55,15 L60,6 L65,16 Z" fill="#00b894"/>'; }
     else if (state.outfit === 'xmas') { dressColor = '#d63031'; hat = '<path d="M32,20 L50,2 L68,20 Z" fill="#d63031"/><circle cx="50" cy="2" r="5" fill="#fff"/><rect x="30" y="18" width="40" height="6" rx="3" fill="#fff"/>'; }
     else if (state.outfit === 'school') { dressColor = '#34495e'; pantsColor = '#2c3e50'; collar = '<polygon points="43,68 50,76 57,68" fill="#fff"/><circle cx="50" cy="75" r="3" fill="#e84393"/>'; }
-    return `<svg width="110" height="140" viewBox="0 0 100 130">
+    return `<svg width="105" height="135" viewBox="0 0 100 130">
       ${hasBackpack ? '<rect x="24" y="66" width="52" height="36" rx="10" fill="#ff7675" stroke="#2d3436" stroke-width="2" onclick="openModal(\'backpack\')"/>' : ''}
       <path d="M26,28 Q12,35 16,65 Q24,62 28,50 Z" fill="#b57c4a" stroke="#2d3436" stroke-width="2"/>
       <path d="M74,28 Q88,35 84,65 Q76,62 72,50 Z" fill="#b57c4a" stroke="#2d3436" stroke-width="2"/>
@@ -162,17 +178,18 @@
   }
 
   function renderFriendSVG(type) {
-    if (type === 'alina') return '<svg width="110" height="140" viewBox="0 0 100 130"><path d="M20,30 Q12,85 22,115 L78,115 Q88,85 80,30 Z" fill="#d3793c" stroke="#2d3436" stroke-width="2"/><rect x="36" y="96" width="11" height="26" rx="5" fill="#f7d3ba"/><rect x="53" y="96" width="11" height="26" rx="5" fill="#f7d3ba"/><path d="M32,90 L68,90 L74,104 L26,104 Z" fill="#0984e3"/><rect x="35" y="68" width="30" height="24" rx="6" fill="#fd79a8"/><circle cx="50" cy="80" r="4" fill="#fff"/><ellipse cx="50" cy="44" rx="25" ry="22" fill="#f7d3ba" stroke="#2d3436" stroke-width="2"/><path d="M24,42 Q26,16 50,16 Q74,16 76,42 L66,32 L58,40 L50,31 L42,40 L34,32 Z" fill="#d3793c"/><polygon points="32,20 38,14 40,22" fill="#ffeaa7"/><circle cx="39" cy="45" r="6" fill="#2d3436"/><circle cx="61" cy="45" r="6" fill="#2d3436"/></svg>';
-    if (type === 'yana') return '<svg width="110" height="140" viewBox="0 0 100 130"><path d="M26,35 Q18,65 26,80 Q32,75 34,95 L66,95 Q68,75 74,80 Q82,65 74,35 Z" fill="#fdcb6e"/><rect x="37" y="92" width="10" height="28" rx="5" fill="#ffeaa7"/><rect x="53" y="92" width="10" height="28" rx="5" fill="#ffeaa7"/><rect x="37" y="66" width="26" height="28" rx="10" fill="#ffeaa7"/><circle cx="50" cy="42" r="23" fill="#ffeaa7" stroke="#e17055" stroke-width="2"/><circle cx="40" cy="43" r="6" fill="#2d3436"/><path d="M55,43 Q61,38 67,43" fill="none" stroke="#2d3436" stroke-width="2.5"/></svg>';
-    if (type === 'mikuel') return '<svg width="110" height="140" viewBox="0 0 100 130"><rect x="18" y="34" width="14" height="65" rx="7" fill="#81ecec"/><rect x="68" y="34" width="14" height="65" rx="7" fill="#81ecec"/><polygon points="22,22 34,28 22,34" fill="#e17055"/><polygon points="78,22 66,28 78,34" fill="#e17055"/><path d="M35,68 L65,68 L72,98 L28,98 Z" fill="#2d3436"/><ellipse cx="50" cy="44" rx="25" ry="22" fill="#dff9fb" stroke="#00cec9" stroke-width="2"/><circle cx="39" cy="45" r="7" fill="#006266"/><circle cx="61" cy="45" r="7" fill="#006266"/></svg>';
-    if (type === 'lumiel') return '<svg width="110" height="140" viewBox="0 0 100 130"><path d="M22,45 Q15,65 28,62 Q35,65 50,62 Q65,65 72,62 Q85,65 78,45 Q75,18 50,18 Q25,18 22,45 Z" fill="#0984e3"/><rect x="37" y="66" width="26" height="28" rx="11" fill="#0984e3"/><circle cx="50" cy="43" r="22" fill="#74b9ff" stroke="#0984e3" stroke-width="2"/><circle cx="40" cy="44" r="6" fill="#0a3d62"/><circle cx="60" cy="44" r="6" fill="#0a3d62"/></svg>';
-    if (type === 'quartz') return '<svg width="110" height="140" viewBox="0 0 100 130"><ellipse cx="26" cy="86" rx="16" ry="12" fill="#ff7675"/><rect x="38" y="66" width="24" height="28" rx="10" fill="#d63031"/><circle cx="50" cy="43" r="22" fill="#ff7675" stroke="#d63031" stroke-width="2"/><circle cx="40" cy="44" r="6" fill="#b33939"/><circle cx="60" cy="44" r="6" fill="#b33939"/></svg>';
-    return '<svg width="115" height="145" viewBox="0 0 100 130"><polygon points="28,26 34,10 44,22" fill="#d63031"/><polygon points="72,26 66,10 56,22" fill="#d63031"/><rect x="35" y="94" width="12" height="28" rx="5" fill="#fff"/><rect x="53" y="94" width="12" height="28" rx="5" fill="#fff"/><path d="M32,88 L68,88 L74,98 L26,98 Z" fill="#fff"/><rect x="35" y="64" width="30" height="25" rx="6" fill="#2d3436"/><circle cx="50" cy="42" r="23" fill="#d63031" stroke="#2d3436" stroke-width="2"/><circle cx="40" cy="43" r="5" fill="#fff"/><circle cx="60" cy="43" r="5" fill="#fff"/></svg>';
+    if (type === 'alina') return '<svg width="105" height="135" viewBox="0 0 100 130"><path d="M20,30 Q12,85 22,115 L78,115 Q88,85 80,30 Z" fill="#d3793c" stroke="#2d3436" stroke-width="2"/><rect x="36" y="96" width="11" height="26" rx="5" fill="#f7d3ba"/><rect x="53" y="96" width="11" height="26" rx="5" fill="#f7d3ba"/><path d="M32,90 L68,90 L74,104 L26,104 Z" fill="#0984e3"/><rect x="35" y="68" width="30" height="24" rx="6" fill="#fd79a8"/><circle cx="50" cy="80" r="4" fill="#fff"/><ellipse cx="50" cy="44" rx="25" ry="22" fill="#f7d3ba" stroke="#2d3436" stroke-width="2"/><path d="M24,42 Q26,16 50,16 Q74,16 76,42 L66,32 L58,40 L50,31 L42,40 L34,32 Z" fill="#d3793c"/><polygon points="32,20 38,14 40,22" fill="#ffeaa7"/><circle cx="39" cy="45" r="6" fill="#2d3436"/><circle cx="61" cy="45" r="6" fill="#2d3436"/></svg>';
+    if (type === 'yana') return '<svg width="105" height="135" viewBox="0 0 100 130"><path d="M26,35 Q18,65 26,80 Q32,75 34,95 L66,95 Q68,75 74,80 Q82,65 74,35 Z" fill="#fdcb6e"/><rect x="37" y="92" width="10" height="28" rx="5" fill="#ffeaa7"/><rect x="53" y="92" width="10" height="28" rx="5" fill="#ffeaa7"/><rect x="37" y="66" width="26" height="28" rx="10" fill="#ffeaa7"/><circle cx="50" cy="42" r="23" fill="#ffeaa7" stroke="#e17055" stroke-width="2"/><circle cx="40" cy="43" r="6" fill="#2d3436"/><path d="M55,43 Q61,38 67,43" fill="none" stroke="#2d3436" stroke-width="2.5"/></svg>';
+    if (type === 'mikuel') return '<svg width="105" height="135" viewBox="0 0 100 130"><rect x="18" y="34" width="14" height="65" rx="7" fill="#81ecec"/><rect x="68" y="34" width="14" height="65" rx="7" fill="#81ecec"/><polygon points="22,22 34,28 22,34" fill="#e17055"/><polygon points="78,22 66,28 78,34" fill="#e17055"/><path d="M35,68 L65,68 L72,98 L28,98 Z" fill="#2d3436"/><ellipse cx="50" cy="44" rx="25" ry="22" fill="#dff9fb" stroke="#00cec9" stroke-width="2"/><circle cx="39" cy="45" r="7" fill="#006266"/><circle cx="61" cy="45" r="7" fill="#006266"/></svg>';
+    if (type === 'lumiel') return '<svg width="105" height="135" viewBox="0 0 100 130"><path d="M22,45 Q15,65 28,62 Q35,65 50,62 Q65,65 72,62 Q85,65 78,45 Q75,18 50,18 Q25,18 22,45 Z" fill="#0984e3"/><rect x="37" y="66" width="26" height="28" rx="11" fill="#0984e3"/><circle cx="50" cy="43" r="22" fill="#74b9ff" stroke="#0984e3" stroke-width="2"/><circle cx="40" cy="44" r="6" fill="#0a3d62"/><circle cx="60" cy="44" r="6" fill="#0a3d62"/></svg>';
+    if (type === 'quartz') return '<svg width="105" height="135" viewBox="0 0 100 130"><ellipse cx="26" cy="86" rx="16" ry="12" fill="#ff7675"/><rect x="38" y="66" width="24" height="28" rx="10" fill="#d63031"/><circle cx="50" cy="43" r="22" fill="#ff7675" stroke="#d63031" stroke-width="2"/><circle cx="40" cy="44" r="6" fill="#b33939"/><circle cx="60" cy="44" r="6" fill="#b33939"/></svg>';
+    return '<svg width="110" height="140" viewBox="0 0 100 130"><polygon points="28,26 34,10 44,22" fill="#d63031"/><polygon points="72,26 66,10 56,22" fill="#d63031"/><rect x="35" y="94" width="12" height="28" rx="5" fill="#fff"/><rect x="53" y="94" width="12" height="28" rx="5" fill="#fff"/><path d="M32,88 L68,88 L74,98 L26,98 Z" fill="#fff"/><rect x="35" y="64" width="30" height="25" rx="6" fill="#2d3436"/><circle cx="50" cy="42" r="23" fill="#d63031" stroke="#2d3436" stroke-width="2"/><circle cx="40" cy="43" r="5" fill="#fff"/><circle cx="60" cy="43" r="5" fill="#fff"/></svg>';
   }
 
   function renderScene() {
     const scene = document.getElementById('scene'), world = document.getElementById('world-objects'), actions = document.getElementById('floating-actions'), locName = document.getElementById('loc-name');
     document.getElementById('katya-svg').innerHTML = renderKatyaSVG();
+    katyaEl.style.left = state.katyaX + '%'; katyaEl.style.top = state.katyaY + '%';
     world.innerHTML = ''; actions.innerHTML = ''; state.atDesk = false;
     if (state.loc === 'home') {
       scene.className = state.roomTheme; locName.textContent = '🏠 Комната Кати';
@@ -180,8 +197,8 @@
       actions.innerHTML = '<button class="act-btn" onclick="openModal(\'wardrobe\')">👗 Гардероб</button><button class="act-btn" onclick="openModal(\'repair\')">🎨 Ремонт</button><button class="act-btn" onclick="lieDown()">🛌 Лечь</button><button class="act-btn" onclick="openModal(\'phone\')">📱 Телефон</button><button class="act-btn" onclick="openModal(\'homework\')">📚 Уроки</button>';
     } else if (state.loc === 'kitchen') {
       scene.className = 'bg-kitchen'; locName.textContent = '🍳 Кухня Кати';
-      world.innerHTML = '<div class="prop" style="left:12%;top:36%;" onclick="openModal(\'fridge\')"><div style="font-size:54px;">🧊</div><div class="prop-label">Холодильник</div></div><div class="prop" style="right:14%;top:48%;" onclick="eatMeal(\'Блинчики 🥞\', 20)"><div style="font-size:50px;">🍽️</div><div class="prop-label">Стол</div></div>';
-      actions.innerHTML = '<button class="act-btn" onclick="eatMeal(\'Завтрак 🥞\', 25)">🥞 Покушать</button><button class="act-btn" onclick="eatMeal(\'Чай ☕\', 15)">☕ Попить</button><button class="act-btn" onclick="openModal(\'phone\')">📱 Телефон</button>';
+      world.innerHTML = '<div class="prop" style="left:10%;top:36%;" onclick="openModal(\'fridge\')"><div style="font-size:52px;">🧊</div><div class="prop-label">Холодильник</div></div><div class="prop" style="left:46%;top:38%;" onclick="openModal(\'cakeGame\')"><div style="font-size:50px;">🎂</div><div class="prop-label">Печь тортик</div></div><div class="prop" style="right:10%;top:48%;" onclick="eatMeal(\'Блинчики 🥞\', 20)"><div style="font-size:48px;">🍽️</div><div class="prop-label">Стол</div></div>';
+      actions.innerHTML = '<button class="act-btn" onclick="openModal(\'cakeGame\')">🎂 Приготовить тортик</button><button class="act-btn" onclick="eatMeal(\'Завтрак 🥞\', 25)">🥞 Покушать</button><button class="act-btn" onclick="openModal(\'phone\')">📱 Телефон</button>';
     } else if (state.loc === 'yard') {
       scene.className = 'bg-yard'; locName.textContent = '🛝 Площадка у дома';
       world.innerHTML = '<div class="prop" style="left:12%;top:38%;" onclick="swingAction()"><div style="font-size:52px;">⛓️</div><div class="prop-label">Качели</div></div><div class="prop" style="right:12%;top:40%;" onclick="openModal(\'stars\')"><div style="font-size:46px;">🌟</div><div class="prop-label">Звёзды</div></div>';
@@ -189,8 +206,8 @@
       actions.innerHTML = '<button class="act-btn" onclick="swingAction()">🛝 Качаться</button><button class="act-btn" onclick="toggleWalkFriends()">👯 С друзьями</button><button class="act-btn" onclick="toggleDance()">💃 Танцы</button><button class="act-btn" onclick="openModal(\'stars\')">⭐ Звёзды</button><button class="act-btn" onclick="openModal(\'phone\')">📱 Телефон</button>';
     } else if (state.loc === 'school') {
       scene.className = 'bg-school'; locName.textContent = '🏫 Школьный класс';
-      world.innerHTML = '<div class="prop" style="left:8%;top:36%;" onclick="openModal(\'erikaTalk\')"><div style="font-size:40px;">🪑🖊️📄</div><div class="prop-label">Стол Эрики</div></div><div class="prop" style="left:64%;top:56%;" onclick="openModal(\'homework\')"><div style="font-size:40px;">🪵📓✏️</div><div class="prop-label">Парта Кати</div></div><div class="prop" style="left:84%;top:56%;"><div style="font-size:40px;">🪵📘</div><div class="prop-label">Парта Алины</div></div>';
-      addFriend('erika', 'Эрика', 20, 44); addFriend('mikuel', 'Микуэль', 36, 48); addFriend('lumiel', 'Люмиэль', 48, 66); addFriend('quartz', 'Кварц', 18, 68); addFriend('alina', 'Алина', 84, 48); addFriend('yana', 'Яна', 52, 46);
+      world.innerHTML = '<div class="prop" style="left:6%;top:32%;" onclick="openModal(\'erikaTalk\')"><div style="font-size:34px;">🪑🖊️📄</div><div class="prop-label">Стол Эрики</div></div><div class="prop" style="left:64%;top:64%;" onclick="openModal(\'homework\')"><div style="font-size:36px;">🪵📓✏️</div><div class="prop-label">Парта Кати</div></div><div class="prop" style="left:85%;top:64%;"><div style="font-size:36px;">🪵📘</div><div class="prop-label">Парта Алины</div></div>';
+      addFriend('erika', 'Эрика', 16, 48); addFriend('mikuel', 'Микуэль', 36, 44); addFriend('lumiel', 'Люмиэль', 44, 68); addFriend('quartz', 'Кварц', 18, 70); addFriend('alina', 'Алина', 85, 48); addFriend('yana', 'Яна', 56, 44);
       actions.innerHTML = '<button class="act-btn" onclick="openModal(\'homework\')">📝 Уроки</button><button class="act-btn" onclick="openModal(\'erikaTalk\')">👩‍🏫 Эрика</button><button class="act-btn" onclick="goLocation(\'canteen\')">🍲 Столовая</button><button class="act-btn" onclick="openModal(\'phone\')">📱 Телефон</button>';
     } else if (state.loc === 'canteen') {
       scene.className = 'bg-canteen'; locName.textContent = '🍲 Столовая';
@@ -202,12 +219,12 @@
       world.innerHTML = '<div class="prop" style="left:22%;top:44%;" onclick="showBubble(\'Помыла ручки! 🧼\')"><div style="font-size:50px;">🚰🧼</div><div class="prop-label">Раковина</div></div>';
       actions.innerHTML = '<button class="act-btn" onclick="goLocation(\'school\')">🔙 В класс</button>';
     } else if (state.loc === 'excursion') {
-      scene.className = 'bg-excursion'; locName.textContent = '🚌 Экскурсия';
-      world.innerHTML = '<div class="prop" style="left:14%;top:40%;" onclick="swingAction()"><div style="font-size:52px;">🎡</div><div class="prop-label">Парк</div></div><div class="prop" style="right:14%;top:44%;" onclick="eatMeal(\'Вата 🍭\', 20)"><div style="font-size:46px;">🍭🍦</div><div class="prop-label">Сладости</div></div>';
-      addFriend('erika', 'Эрика', 35, 52); addFriend('alina', 'Алина', 75, 62);
-      actions.innerHTML = '<button class="act-btn" onclick="swingAction()">🎡 Кататься</button><button class="act-btn" onclick="showBubble(\'Щёлк! 📸\')">📸 Фото</button><button class="act-btn" onclick="goLocation(\'home\')">🏠 Домой</button>';
+      scene.className = 'bg-excursion'; locName.textContent = '🚌 Экскурсия в Парк';
+      world.innerHTML = '<div class="prop" style="left:12%;top:38%;" onclick="swingAction()"><div style="font-size:50px;">🎡</div><div class="prop-label">Аттракцион</div></div><div class="prop" style="right:12%;top:40%;" onclick="openModal(\'photoBooth\')"><div style="font-size:48px;">📸</div><div class="prop-label">Фотобудка</div></div>';
+      addFriend('erika', 'Эрика', 34, 52); addFriend('alina', 'Алина', 76, 62);
+      actions.innerHTML = '<button class="act-btn" onclick="openModal(\'photoBooth\')">📸 Фотобудка</button><button class="act-btn" onclick="swingAction()">🎡 Кататься</button><button class="act-btn" onclick="goLocation(\'home\')">🏠 Домой</button>';
     }
-    updateStatsUI();
+    updateStatsUI(); saveGame();
   }
 
   function addFriend(id, name, x, y) {
@@ -242,10 +259,10 @@
     katyaEl.style.left = state.katyaX + '%'; katyaEl.style.top = state.katyaY + '%';
     checkProximity();
   });
-  sceneEl.addEventListener('pointerup', () => { startX = 0; startY = 0; isDragging = false; });
+  sceneEl.addEventListener('pointerup', () => { if (isDragging) saveGame(); startX = 0; startY = 0; isDragging = false; });
 
   function checkProximity() {
-    if (state.loc === 'school' && Math.hypot(state.katyaX - 64, state.katyaY - 56) < 12 && !state.atDesk) {
+    if (state.loc === 'school' && Math.hypot(state.katyaX - 64, state.katyaY - 64) < 12 && !state.atDesk) {
       state.atDesk = true; showBubble('Села за парту ✏️📓'); openModal('homework');
     }
     let found = null;
@@ -266,7 +283,7 @@
     const inp = document.getElementById('talk-input'), txt = inp.value.trim(); if (!txt) return;
     const name = document.getElementById('talk-target').textContent;
     document.getElementById('talk-reply').textContent = name + ': Ого, "' + txt + '" — так круто! 💖';
-    inp.value = ''; state.fun = Math.min(100, state.fun + 5); updateStatsUI();
+    inp.value = ''; state.fun = Math.min(100, state.fun + 5); updateStatsUI(); saveGame();
   }
 
   function showBubble(text) {
@@ -274,13 +291,14 @@
     const b = document.createElement('div'); b.className = 'char-bubble'; b.textContent = text;
     katyaEl.appendChild(b); setTimeout(() => b.remove(), 2500);
   }
-  function lieDown() { state.lying = !state.lying; katyaEl.classList.toggle('lying', state.lying); if (state.lying) { state.energy = Math.min(100, state.energy + 20); showBubble('Отдыхаю 😌💤'); updateStatsUI(); } }
-  function toggleDance() { state.dancing = !state.dancing; katyaEl.classList.toggle('dancing', state.dancing); if (state.dancing) { state.fun = Math.min(100, state.fun + 15); showBubble('Танцуем! 💃🎶'); updateStatsUI(); } }
-  function swingAction() { state.fun = Math.min(100, state.fun + 20); showBubble('Уиии! Качели! 🛝✨'); updateStatsUI(); }
+  function lieDown() { state.lying = !state.lying; katyaEl.classList.toggle('lying', state.lying); if (state.lying) { state.energy = Math.min(100, state.energy + 20); showBubble('Отдыхаю 😌💤'); updateStatsUI(); saveGame(); } }
+  function toggleDance() { state.dancing = !state.dancing; katyaEl.classList.toggle('dancing', state.dancing); if (state.dancing) { state.fun = Math.min(100, state.fun + 15); showBubble('Танцуем! 💃🎶'); updateStatsUI(); saveGame(); } }
+  function swingAction() { state.fun = Math.min(100, state.fun + 20); showBubble('Уиии! Качели! 🛝✨'); updateStatsUI(); saveGame(); }
   function toggleWalkFriends() { state.walkingWithFriends = !state.walkingWithFriends; renderScene(); showBubble(state.walkingWithFriends ? 'Гуляем вместе! 👯' : 'Друзья ушли'); }
-  function eatMeal(name, val) { state.food = Math.min(100, state.food + val); showBubble('Ням! ' + name); updateStatsUI(); }
+  function eatMeal(name, val) { state.food = Math.min(100, state.food + val); showBubble('Ням! ' + name); updateStatsUI(); saveGame(); }
   function updateStatsUI() { document.getElementById('st-food').textContent = state.food; document.getElementById('st-fun').textContent = state.fun; document.getElementById('st-energy').textContent = state.energy; document.getElementById('st-money').textContent = state.money; }
 
+  let cakeLayers = ['🍰 Корж'];
   function openModal(type) {
     const modal = document.getElementById('modal'), c = document.getElementById('modal-content'); modal.classList.add('open');
     if (type === 'map') c.innerHTML = '<div class="modal-header"><span>🗺️ Карта</span><button class="close-btn" onclick="closeModal()">✕</button></div><button class="act-btn" style="background:#ffeaa7;padding:12px;" onclick="goLocation(\'home\')">🏠 Поехать домой</button><div class="grid-2"><div class="item-card" onclick="goLocation(\'school\')">🏫 Школа</div><div class="item-card" onclick="goLocation(\'yard\')">🛝 Площадка</div><div class="item-card" onclick="goLocation(\'excursion\')">🚌 Экскурсия</div><div class="item-card" onclick="openModal(\'shop\')">🍭 Магазин</div><div class="item-card" onclick="goLocation(\'kitchen\')">🍳 Кухня</div><div class="item-card" onclick="goLocation(\'canteen\')">🍲 Столовая</div></div>';
@@ -291,30 +309,52 @@
     else if (type === 'erikaTalk') c.innerHTML = '<div class="modal-header"><span>👩‍🏫 Эрика</span><button class="close-btn" onclick="closeModal()">✕</button></div><button class="act-btn" onclick="closeModal();goLocation(\'toilet\')">🚻 Отпроситься в туалет</button><button class="act-btn" onclick="closeModal();goLocation(\'canteen\')">🥤 Попить воды</button><button class="act-btn" onclick="openModal(\'homework\')">📓 Сдать задание</button>';
     else if (type === 'shop') c.innerHTML = '<div class="modal-header"><span>🍭 Магазин (💰 ' + state.money + ' ₽)</span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="grid-2"><div class="item-card" onclick="buySnack(\'Пончик 🍩\', 25, 20)">🍩 Пончик 25₽</div><div class="item-card" onclick="buySnack(\'Коктейль 🥤\', 30, 25)">🥤 Коктейль 30₽</div><div class="item-card" onclick="buySnack(\'Тортик 🍰\', 40, 35)">🍰 Тортик 40₽</div><div class="item-card" onclick="buySnack(\'Мороженое 🍨\', 20, 15)">🍨 Мороженое 20₽</div></div>';
     else if (type === 'fridge') c.innerHTML = '<div class="modal-header"><span>🧊 Холодильник</span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="grid-2"><div class="item-card" onclick="closeModal();eatMeal(\'Каша 🥣\', 25)">🥣 Каша</div><div class="item-card" onclick="closeModal();eatMeal(\'Сок 🧃\', 15)">🧃 Сок</div></div>';
-    else if (type === 'phone') renderPhone('home');
+    else if (type === 'cakeGame') {
+      cakeLayers = ['🍰 Корж'];
+      renderCakeModal();
+    } else if (type === 'photoBooth') {
+      renderPhotoBooth();
+    } else if (type === 'phone') renderPhone('home');
     else if (type === 'stars') startStarsGame();
   }
+
+  function renderCakeModal() {
+    document.getElementById('modal-content').innerHTML = '<div class="modal-header"><span>🎂 Приготовь тортик</span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="cake-preview">' + cakeLayers.join(' ') + '</div><div class="grid-2"><div class="item-card" onclick="addCakeTop(\'🍦 Крем\')">🍦 Добавить крем</div><div class="item-card" onclick="addCakeTop(\'🍓 Клубника\')">🍓 Клубничка</div><div class="item-card" onclick="addCakeTop(\'🍫 Шоколад\')">🍫 Шоколад</div><div class="item-card" onclick="addCakeTop(\'🕯️ Свечка\')">🕯️ Свечка</div></div><button class="act-btn" style="background:#55efc4;padding:10px;" onclick="finishCake()">😋 Съесть тортик (+35% сытости и +20 ₽)</button>';
+  }
+  function addCakeTop(item) { if (cakeLayers.length < 6) cakeLayers.push(item); renderCakeModal(); }
+  function finishCake() { state.food = Math.min(100, state.food + 35); state.money += 20; updateStatsUI(); saveGame(); closeModal(); showBubble('Вкуснейший тортик готов! 🎂✨'); }
+
+  function renderPhotoBooth() {
+    document.getElementById('modal-content').innerHTML = '<div class="modal-header"><span>📸 Фотобудка с друзьями</span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="photo-booth"><div style="font-size:34px;">👧🏻👧🏼👧🏽🐱✨</div><p style="font-weight:bold;margin:6px 0;">Катя, Алина, Яна и Эрика на экскурсии!</p></div><button class="act-btn" style="background:#ffeaa7;" onclick="takeSnapshot()">📸 Сделать снимок на память (+15 ₽)</button><b>Альбом Кати (' + state.photos.length + '):</b><div style="font-size:12px;color:#2d3436;">' + state.photos.map(p => '• ' + p).join('<br/>') + '</div>';
+  }
+  function takeSnapshot() {
+    const captions = ['📸 Весёлое селфи с Алиной и Яной!', '📸 Катя и Эрика у колеса обозрения!', '📸 Лучший день на экскурсии с друзьями!'];
+    state.photos.unshift(captions[Math.floor(Math.random() * captions.length)]);
+    state.money += 15; state.fun = Math.min(100, state.fun + 15); updateStatsUI(); saveGame(); renderPhotoBooth();
+  }
+
   function closeModal() { document.getElementById('modal').classList.remove('open'); }
   function setOutfit(o) { state.outfit = o; closeModal(); renderScene(); showBubble('Новый наряд! ✨'); }
   function setRoom(t) { state.roomTheme = t; closeModal(); renderScene(); showBubble('Уютно! 🏡'); }
-  function moveItem(f, i) { if (f === 'bp') state.roomItems.push(state.backpackItems.splice(i, 1)[0]); else state.backpackItems.push(state.roomItems.splice(i, 1)[0]); openModal('backpack'); }
+  function moveItem(f, i) { if (f === 'bp') state.roomItems.push(state.backpackItems.splice(i, 1)[0]); else state.backpackItems.push(state.roomItems.splice(i, 1)[0]); saveGame(); openModal('backpack'); }
 
   function doSubject(subj, ans) {
     document.getElementById('notebook-area').innerHTML = '<div class="notebook-sheet"><b>' + subj + '</b><br/><span id="typed-line"></span><div class="writing-hand">✍️</div></div>';
     let i = 0; const t = setInterval(() => {
       const el = document.getElementById('typed-line'); if (!el) return clearInterval(t);
-      el.textContent += ans[i++]; if (i >= ans.length) { clearInterval(t); state.money += 30; updateStatsUI(); }
+      el.textContent += ans[i++]; if (i >= ans.length) { clearInterval(t); state.money += 30; updateStatsUI(); saveGame(); }
     }, 45);
   }
 
   function buySnack(name, cost, val) {
     if (state.money < cost) return alert('Мало монет!');
-    state.money -= cost; state.food = Math.min(100, state.food + val); updateStatsUI(); closeModal(); showBubble('Съела: ' + name);
+    state.money -= cost; state.food = Math.min(100, state.food + val); updateStatsUI(); saveGame(); closeModal(); showBubble('Съела: ' + name);
   }
 
+  let melodyIdx = 0;
   function renderPhone(tab) {
     const c = document.getElementById('modal-content');
-    if (tab === 'home') c.innerHTML = '<div class="phone-frame"><div style="display:flex;justify-content:space-between;"><span>📱 Телефон Кати</span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="phone-screen" style="padding:18px;justify-content:center;gap:14px;"><div class="item-card" style="background:#25D366;color:#fff;" onclick="renderPhone(\'whatsapp\')">💬 WhatsApp (Чаты и Группа)</div><div class="item-card" style="background:#111;color:#fff;" onclick="renderPhone(\'tiktok\')">🎵 TikTok (Свайп ленты)</div><div class="item-card" style="background:#fdcb6e;" onclick="openModal(\'stars\')">⭐ Поймай звёзды</div></div></div>';
+    if (tab === 'home') c.innerHTML = '<div class="phone-frame"><div style="display:flex;justify-content:space-between;"><span>📱 Телефон Кати</span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="phone-screen" style="padding:14px;justify-content:center;gap:10px;"><div class="item-card" style="background:#25D366;color:#fff;" onclick="renderPhone(\'whatsapp\')">💬 WhatsApp (Чаты и Группа)</div><div class="item-card" style="background:#111;color:#fff;" onclick="renderPhone(\'tiktok\')">🎵 TikTok (Свайп ленты)</div><div class="item-card" style="background:#a29bfe;color:#fff;" onclick="renderPhone(\'melody\')">🎼 Угадай мелодию (+25 ₽)</div><div class="item-card" style="background:#fdcb6e;" onclick="openModal(\'stars\')">⭐ Поймай звёзды</div></div></div>';
     else if (tab === 'whatsapp') {
       const msgs = state.chats[state.activeChat] || [];
       c.innerHTML = '<div class="phone-frame"><div style="display:flex;justify-content:space-between;"><button onclick="renderPhone(\'home\')" style="border:none;border-radius:8px;padding:4px 8px;">◀</button><span>💬 WhatsApp</span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="phone-screen"><div style="display:flex;gap:4px;overflow-x:auto;padding:6px;background:#075e54;">' + Object.keys(state.chats).map(n => '<button onclick="state.activeChat=\'' + n + '\';renderPhone(\'whatsapp\')" style="white-space:nowrap;border:none;border-radius:8px;padding:4px 8px;font-size:11px;background:' + (state.activeChat===n?'#25D366':'#128c7e') + ';color:#fff;">' + n + '</button>').join('') + '</div><div class="chat-box">' + msgs.map(m => '<div class="msg ' + (m.from==='Катя'?'me':'other') + '"><b>' + m.from + ':</b> ' + m.text + '</div>').join('') + '</div><div class="chat-input-row"><input id="wa-in" placeholder="Сообщение..."/><button onclick="sendWA()" style="background:#25D366;color:#fff;border:none;border-radius:12px;padding:6px 10px;">➤</button></div></div></div>';
@@ -324,6 +364,20 @@
       let sy = 0; const el = document.getElementById('tt-card');
       el.onpointerdown = e => sy = e.clientY;
       el.onpointerup = e => { if (Math.abs(e.clientY - sy) > 20) { state.tiktokIndex++; renderPhone('tiktok'); } };
+    } else if (tab === 'melody') {
+      const q = melodyQuiz[melodyIdx % melodyQuiz.length];
+      c.innerHTML = '<div class="phone-frame"><div style="display:flex;justify-content:space-between;"><button onclick="renderPhone(\'home\')" style="border:none;border-radius:8px;padding:4px 8px;">◀</button><span>🎼 Угадай мелодию</span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="phone-screen" style="padding:14px;gap:10px;justify-content:center;"><div style="background:#dfe6e9;padding:12px;border-radius:12px;font-weight:bold;text-align:center;">' + q.notes + '</div>' + q.options.map((opt, idx) => '<div class="item-card" onclick="checkMelody(' + idx + ')">' + opt + '</div>').join('') + '<div id="melody-res" style="text-align:center;font-weight:bold;color:#00b894;"></div></div></div>';
+    }
+  }
+
+  function checkMelody(idx) {
+    const q = melodyQuiz[melodyIdx % melodyQuiz.length];
+    if (idx === q.answer) {
+      state.money += 25; state.fun = Math.min(100, state.fun + 10); updateStatsUI(); saveGame();
+      document.getElementById('melody-res').textContent = 'Верно! +25 ₽ 🎶';
+      setTimeout(() => { melodyIdx++; renderPhone('melody'); }, 900);
+    } else {
+      document.getElementById('melody-res').textContent = 'Попробуй другую мелодию! 😊';
     }
   }
 
@@ -332,16 +386,29 @@
     state.chats[state.activeChat].push({ from: 'Катя', text: txt });
     const who = state.activeChat.includes('Школьный') ? ['Алина', 'Яна', 'Микуэль', 'Кварц'][Math.floor(Math.random()*4)] : state.activeChat;
     state.chats[state.activeChat].push({ from: who, text: 'Супер! "' + txt + '" 💖' });
-    renderPhone('whatsapp');
+    saveGame(); renderPhone('whatsapp');
   }
 
   function startStarsGame() {
-    let sc = 0; document.getElementById('modal-content').innerHTML = '<div class="modal-header"><span>⭐ Звёзды: <b id="sc">0</b></span><button class="close-btn" onclick="closeModal()">✕</button></div><div id="sbox" style="height:260px;background:#091540;border-radius:14px;position:relative;overflow:hidden;"></div>';
-    const box = document.getElementById('sbox'), sp = setInterval(() => {
+    let sc = 0;
+    const h = '<div class="modal-header"><span>⭐ Звёзды: <b id="sc">0</b></span><button class="close-btn" onclick="closeModal()">✕</button></div>';
+    document.getElementById('modal-content').innerHTML = h + '<div id="sbox" style="height:260px;background:#091540;border-radius:14px;position:relative;overflow:hidden;"></div>';
+    const box = document.getElementById('sbox');
+    const sp = setInterval(() => {
       if (!document.getElementById('sbox')) return clearInterval(sp);
-      const s = document.createElement('div'); s.textContent = '⭐'; s.style.cssText = 'position:absolute;font-size:30px;top:0;left:' + (10 + Math.random()*75) + '%;'; box.appendChild(s);
-      let top = 0; const f = setInterval(() => { top += 5; s.style.top = top + 'px'; if (top > 240) { clearInterval(f); s.remove(); } }, 30);
-      s.onpointerdown = () => { clearInterval(f); s.remove(); sc++; state.money += 5; updateStatsUI(); if (document.getElementById('sc')) document.getElementById('sc').textContent = sc; };
+      const s = document.createElement('div');
+      s.textContent = '⭐';
+      s.style.cssText = 'position:absolute;font-size:30px;top:0;left:' + (10 + Math.random()*75) + '%;';
+      box.appendChild(s);
+      let top = 0;
+      const f = setInterval(() => {
+        top += 5; s.style.top = top + 'px';
+        if (top > 240) { clearInterval(f); s.remove(); }
+      }, 30);
+      s.onpointerdown = () => {
+        clearInterval(f); s.remove(); sc++; state.money += 5; updateStatsUI(); saveGame();
+        if (document.getElementById('sc')) document.getElementById('sc').textContent = sc;
+      };
     }, 650);
   }
 
