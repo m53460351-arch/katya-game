@@ -1,378 +1,408 @@
  <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Меовиель игра</title>
-<style>
-*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;font-family:-apple-system,sans-serif}
-body{margin:0;background:#050a18;color:#f0f9ff;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-.top-bar{background:rgba(11,22,48,.92);padding:8px 12px;border-bottom:1px solid rgba(125,211,252,.25);z-index:20}
-.header-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.pet-title{font-weight:800;font-size:16px;color:#7dd3fc;text-shadow:0 0 8px rgba(56,189,248,.6);display:flex;align-items:center;gap:8px}
-.sound-toggle{background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.4);color:#e0f2fe;border-radius:12px;padding:2px 8px;font-size:12px;cursor:pointer}
-.coins-badge{background:rgba(251,191,36,.15);border:1px solid #fbbf24;color:#fbbf24;padding:3px 10px;border-radius:20px;font-weight:700;font-size:13px}
-.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.stat-item{background:rgba(255,255,255,.06);border-radius:8px;padding:4px 6px;font-size:11px}
-.stat-label{display:flex;justify-content:space-between;margin-bottom:3px}
-.bar-bg{height:5px;background:rgba(0,0,0,.5);border-radius:3px;overflow:hidden}
-.bar-fill{height:100%;transition:width .3s;border-radius:3px}
-.scene{flex:1;position:relative;overflow:hidden;transition:background .5s}
-.scene.home{background:radial-gradient(circle at 50% 35%,#162342,#0b1326 70%,#040814)}
-.scene.kitchen{background:radial-gradient(circle at 50% 35%,#1b365d,#0d203d 75%,#061021)}
-.scene.school{background:radial-gradient(circle at 50% 35%,#142d28,#0a1b18 75%,#040d0b)}
-.scene.street{background:linear-gradient(180deg,#050d24,#0e2657 65%,#1e3a8a 66%,#e0f2fe 67%,#bae6fd)}
-.scene.shop{background:radial-gradient(circle at 50% 35%,#291940,#160d24 75%,#090412)}
-.prop{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;padding:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);font-size:12px;text-align:center}
-.prop-icon{font-size:26px;margin-bottom:2px}
-.prop-desk{left:10px;bottom:20px;width:100px;height:82px;border-color:rgba(251,191,36,.4)}
-.prop-bed{right:10px;bottom:20px;width:108px;height:82px;border-color:rgba(167,139,250,.4)}
-.prop-floor-bag{left:50%;transform:translateX(-50%);bottom:12px;background:rgba(14,165,233,.16);border:1px dashed #38bdf8;padding:5px 10px;font-size:11px}
-.prop-board{top:12px;left:50%;transform:translateX(-50%);width:86%;max-width:320px;background:#064e3b;border:4px solid #78350f;padding:8px}
-#meoviel{position:absolute;width:245px;height:255px;left:calc(50% - 122px);top:calc(46% - 127px);cursor:grab;z-index:10;touch-action:none;filter:drop-shadow(0 0 16px rgba(56,189,248,.7))}
-@keyframes floatW{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.floating{animation:floatW 3.2s ease-in-out infinite}
-@keyframes swayL{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg)}}
-@keyframes swayR{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
-.wing-l{transform-origin:96px 102px;animation:swayL 2.8s ease-in-out infinite}
-.wing-r{transform-origin:144px 102px;animation:swayR 2.8s ease-in-out infinite}
-.speech-bubble{position:absolute;top:-32px;left:50%;transform:translateX(-50%);background:rgba(10,18,38,.94);border:1px solid #38bdf8;color:#e0f2fe;padding:5px 12px;border-radius:14px;font-size:12px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s;z-index:30}
-.speech-bubble.show{opacity:1}
-.controls-area{background:rgba(11,22,48,.92);border-top:1px solid rgba(125,211,252,.25);padding:8px;display:flex;flex-direction:column;gap:8px;z-index:20}
-.action-buttons{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
-.action-buttons::-webkit-scrollbar{display:none}
-.btn{background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.4);color:#e0f2fe;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;flex-shrink:0}
-.btn:active{background:rgba(56,189,248,.35);transform:scale(.96)}
-.btn-gold{background:rgba(251,191,36,.18);border-color:rgba(251,191,36,.5);color:#fef08a}
-.nav-bar{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
-.nav-btn{background:rgba(255,255,255,.05);border:1px solid transparent;color:#94a3b8;padding:6px 2px;border-radius:8px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
-.nav-btn.active{background:rgba(56,189,248,.2);border-color:#38bdf8;color:#fff;font-weight:700}
-.nav-icon{font-size:16px}
-.modal-overlay{position:fixed;inset:0;background:rgba(3,7,18,.82);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
-.modal-overlay.open{display:flex}
-.modal-card{background:#0f172a;border:1px solid #38bdf8;border-radius:16px;width:100%;max-width:380px;max-height:82dvh;display:flex;flex-direction:column;overflow:hidden}
-.modal-header{padding:12px 16px;background:rgba(56,189,248,.12);border-bottom:1px solid rgba(125,211,252,.25);display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#7dd3fc}
-.close-btn{background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer}
-.modal-body{padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
-.list-item{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.05);padding:10px 12px;border-radius:10px}
-.chat-messages{height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px}
-.msg{max-width:82%;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.4}
-.msg.bot{align-self:flex-start;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.35);color:#e0f2fe}
-.msg.user{align-self:flex-end;background:#0284c7;color:#fff}
-.chat-input-row{display:flex;gap:6px;margin-top:6px}
-.chat-input{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(125,211,252,.25);border-radius:10px;padding:8px 12px;color:#fff;font-size:14px;outline:none}
-.snow-target{position:absolute;font-size:36px;cursor:pointer}
-.sleeping-zzz{position:absolute;top:8px;right:24px;font-size:20px;color:#bae6fd;font-weight:700;display:none}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Мир Кати</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; font-family: sans-serif; }
+    body { margin: 0; padding: 0; background: #1e1b2e; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; }
+    #app { width: 100%; max-width: 480px; height: 100vh; max-height: 860px; background: #fff; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+    #intro-screen { position: absolute; inset: 0; background: linear-gradient(135deg, #6c5ce7, #fd79a8, #ffeaa7); z-index: 100; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: #fff; transition: opacity 0.6s ease, transform 0.6s ease; }
+    #intro-screen.hide { opacity: 0; transform: scale(1.08); pointer-events: none; }
+    .intro-title { font-size: 42px; font-weight: 900; text-shadow: 0 4px 15px rgba(0,0,0,0.25); animation: titleBounce 1.2s infinite alternate ease-in-out; margin: 10px 0; }
+    @keyframes titleBounce { 0% { transform: scale(0.95) rotate(-2deg); } 100% { transform: scale(1.06) rotate(2deg); } }
+    .intro-btn { background: #fff; color: #6c5ce7; border: none; padding: 14px 32px; border-radius: 25px; font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.2); margin-top: 16px; }
+    .top-bar { background: linear-gradient(135deg, #6c5ce7, #a29bfe); color: #fff; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: bold; z-index: 10; }
+    .stats { display: flex; gap: 6px; }
+    .stat-badge { background: rgba(255,255,255,0.25); padding: 4px 8px; border-radius: 12px; }
+    .money-badge { background: #ffeaa7; color: #2d3436; padding: 4px 10px; border-radius: 14px; font-weight: 800; }
+    #scene { flex: 1; position: relative; overflow: hidden; touch-action: none; transition: background 0.3s; }
+    .loc-title { position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,0.92); padding: 5px 12px; border-radius: 14px; font-weight: bold; font-size: 13px; color: #2d3436; z-index: 5; }
+    .hint-drag { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.5); color: #fff; padding: 4px 9px; border-radius: 12px; font-size: 11px; z-index: 5; }
+    .bg-home-pink { background: linear-gradient(to bottom, #ffeef8 0%, #ffeef8 66%, #e6b89c 66%, #c89666 100%); }
+    .bg-home-blue { background: linear-gradient(to bottom, #e0f7fa 0%, #e0f7fa 66%, #90a4ae 66%, #78909c 100%); }
+    .bg-home-xmas { background: linear-gradient(to bottom, #1b4332 0%, #2d6a4f 66%, #8d5b4c 66%, #6f4539 100%); }
+    .bg-kitchen { background: linear-gradient(to bottom, #fff3e0 0%, #ffe0b2 66%, #d7ccc8 66%, #bcaaa4 100%); }
+    .bg-bathroom { background: linear-gradient(to bottom, #e0f7fa 0%, #b2ebf2 66%, #80deea 66%, #4dd0e1 100%); }
+    .bg-yard { background: linear-gradient(to bottom, #74b9ff 0%, #a29bfe 54%, #55efc4 54%, #00b894 100%); }
+    .bg-street { background: linear-gradient(to bottom, #81ecec 0%, #74b9ff 52%, #55efc4 52%, #55efc4 62%, #dfe6e9 62%, #b2bec3 76%, #636e72 76%, #2d3436 100%); }
+    .bg-school { background: linear-gradient(to bottom, #fef9e7 0%, #fcf3cf 66%, #d5a6bd 66%, #c27ba0 100%); }
+    .bg-excursion { background: linear-gradient(to bottom, #81ecec 0%, #74b9ff 58%, #ffeaa7 58%, #fdcb6e 100%); }
+    .prop { position: absolute; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+    .prop-label { background: rgba(255,255,255,0.94); padding: 2px 7px; border-radius: 8px; font-size: 11px; font-weight: bold; color: #2d3436; margin-top: 2px; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+    .garland-blink { animation: blink 1s infinite alternate; }
+    @keyframes blink { 0% { opacity: 0.35; } 100% { opacity: 1; } }
+    .character { position: absolute; width: 86px; height: 135px; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; z-index: 6; transition: transform 0.2s; }
+    .character.lying { transform: translate(-50%, -50%) rotate(90deg); }
+    .character.dancing svg { animation: dance 0.5s infinite alternate ease-in-out; }
+    @keyframes dance { 0% { transform: translateY(0) rotate(-5deg); } 100% { transform: translateY(-8px) rotate(5deg); } }
+    .char-name { background: rgba(255,255,255,0.95); color: #2d3436; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 10px; margin-bottom: -2px; z-index: 2; }
+    .char-bubble { position: absolute; top: -32px; background: #fff; color: #2d3436; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; white-space: nowrap; z-index: 20; }
+    .floating-actions { position: absolute; bottom: 10px; left: 6px; right: 6px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; z-index: 8; }
+    .act-btn { background: rgba(255,255,255,0.96); border: 2px solid #a29bfe; color: #2d3436; padding: 6px 10px; border-radius: 14px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .bottom-nav { background: #2d3436; padding: 8px 6px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; z-index: 10; }
+    .nav-btn { background: #636e72; color: #fff; border: none; border-radius: 12px; padding: 8px 4px; font-size: 11px; font-weight: bold; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .nav-btn.active { background: #6c5ce7; box-shadow: 0 0 0 2px #ffeaa7; }
+    .modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; padding: 14px; z-index: 50; }
+    .modal-overlay.open { display: flex; }
+    .modal-card { background: #fff; width: 100%; max-width: 400px; max-height: 84vh; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 800; color: #2d3436; border-bottom: 2px solid #f1f2f6; padding-bottom: 8px; }
+    .close-btn { background: #ff7675; color: #fff; border: none; width: 28px; height: 28px; border-radius: 50%; font-weight: bold; cursor: pointer; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .item-card { background: #f8f9fa; border: 2px solid #dfe6e9; border-radius: 14px; padding: 10px; text-align: center; cursor: pointer; font-weight: bold; font-size: 13px; }
+    .tab-row { display: flex; gap: 6px; }
+    .tab-btn { flex: 1; padding: 8px; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; background: #dfe6e9; }
+    .tab-btn.active { background: #6c5ce7; color: #fff; }
+    .notebook-sheet { background: #fffef0; border: 2px solid #74b9ff; border-radius: 12px; padding: 14px; min-height: 120px; position: relative; line-height: 26px; font-size: 15px; color: #0984e3; }
+    .writing-hand { position: absolute; right: 18px; bottom: 12px; font-size: 34px; animation: writeMove 0.4s infinite alternate; }
+    @keyframes writeMove { 0% { transform: translate(0,0); } 100% { transform: translate(-15px,-5px); } }
+    .phone-frame { background: #2d3436; border-radius: 26px; padding: 12px; color: #fff; display: flex; flex-direction: column; gap: 8px; }
+    .phone-screen { background: #f5f6fa; color: #2d3436; border-radius: 18px; height: 390px; display: flex; flex-direction: column; overflow: hidden; }
+    .chat-box { flex: 1; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; background: #e5ddd5; }
+    .msg { padding: 7px 11px; border-radius: 12px; max-width: 82%; font-size: 13px; }
+    .msg.me { background: #dcf8c6; align-self: flex-end; }
+    .msg.other { background: #fff; align-self: flex-start; }
+    .chat-input-row { display: flex; padding: 6px; background: #fff; gap: 6px; }
+    .chat-input-row input { flex: 1; border: 1px solid #dfe6e9; border-radius: 15px; padding: 6px 10px; }
+    .tiktok-card { flex: 1; color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; text-align: center; }
+    .talk-popup { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); width: 92%; background: #fff; border: 2px solid #6c5ce7; border-radius: 16px; padding: 10px; z-index: 30; display: none; flex-direction: column; gap: 6px; }
+    .talk-popup.show { display: flex; }
+    .cake-preview { background: #fff0f6; border: 2px dashed #fd79a8; border-radius: 16px; padding: 14px; text-align: center; font-size: 36px; min-height: 84px; }
+    .photo-booth { background: linear-gradient(135deg, #ffeaa7, #fab1a0); border: 4px solid #fff; border-radius: 16px; padding: 14px; text-align: center; }
+    .jump-arena { height: 220px; background: linear-gradient(to bottom, #74b9ff 0%, #74b9ff 72%, #00b894 72%, #00b894 100%); border-radius: 14px; position: relative; overflow: hidden; cursor: pointer; }
+  </style>
 </head>
 <body>
-<div class="top-bar">
-  <div class="header-row">
-    <div class="pet-title">✨ Меовиель <button class="sound-toggle" id="snd-btn" onclick="toggleSound()">🔊 Звук</button></div>
-    <div class="coins-badge">🪙 <span id="coins-val">50</span></div>
+<div id="app">
+  <div id="intro-screen">
+    <div style="font-size:52px;">✨🎀🏫🎄✨</div>
+    <div class="intro-title">Мир Кати!</div>
+    <div style="font-size:15px;font-weight:bold;opacity:0.95;">Школа, друзья, ванная, ТЦ и мини-игры</div>
+    <button class="intro-btn" onclick="startWorld()">▶️ Играть!</button>
   </div>
-  <div class="stats-grid">
-    <div class="stat-item"><div class="stat-label"><span>🥞 Сытость</span><span id="hunger-txt">80%</span></div><div class="bar-bg"><div class="bar-fill" id="hunger-bar" style="width:80%;background:#38bdf8"></div></div></div>
-    <div class="stat-item"><div class="stat-label"><span>💧 Вода</span><span id="thirst-txt">80%</span></div><div class="bar-bg"><div class="bar-fill" id="thirst-bar" style="width:80%;background:#0ea5e9"></div></div></div>
-    <div class="stat-item"><div class="stat-label"><span>💙 Счастье</span><span id="happy-txt">90%</span></div><div class="bar-bg"><div class="bar-fill" id="happy-bar" style="width:90%;background:#818cf8"></div></div></div>
-    <div class="stat-item"><div class="stat-label"><span>⚡ Энергия</span><span id="energy-txt">85%</span></div><div class="bar-bg"><div class="bar-fill" id="energy-bar" style="width:85%;background:#34d399"></div></div></div>
+  <div class="top-bar">
+    <div class="stats">
+      <div class="stat-badge">🍔 <span id="st-food">90</span>%</div>
+      <div class="stat-badge">😊 <span id="st-fun">95</span>%</div>
+      <div class="stat-badge">⚡ <span id="st-energy">85</span>%</div>
+    </div>
+    <div class="money-badge">💰 <span id="st-money">200</span> ₽</div>
   </div>
-</div>
-<div class="scene home" id="scene">
-  <div id="env-props"></div>
-  <div id="meoviel" class="floating">
-    <div class="speech-bubble" id="speech-bubble">Привет! ✨</div>
-    <div class="sleeping-zzz" id="zzz">Zzz... 💤</div>
-    <svg viewBox="0 0 240 250" width="100%" height="100%">
-      <defs>
-        <radialGradient id="bodyCyan" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#a5f3fc"/><stop offset="45%" stop-color="#0ea5e9"/><stop offset="85%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#172554"/></radialGradient>
-        <linearGradient id="wingFeathers" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="35%" stop-color="#2563eb"/><stop offset="72%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#f0f9ff"/></linearGradient>
-        <linearGradient id="pawGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
-        <linearGradient id="furHead" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#bae6fd"/><stop offset="50%" stop-color="#0284c7"/><stop offset="100%" stop-color="#1e40af"/></linearGradient>
-        <pattern id="starDust" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="4" cy="6" r="1" fill="#fff" opacity=".85"/><circle cx="16" cy="14" r="1.2" fill="#e0f2fe" opacity=".9"/><circle cx="10" cy="20" r=".8" fill="#fff" opacity=".7"/></pattern>
-      </defs>
-      <g id="worn-backpack" style="display:none"><rect x="92" y="102" width="56" height="50" rx="14" fill="#0369a1" stroke="#bae6fd" stroke-width="2.5"/><path d="M102 102Q120 88 138 102" fill="none" stroke="#7dd3fc" stroke-width="3"/><circle cx="120" cy="126" r="6" fill="#fbbf24"/></g>
-      <path d="M118 165Q158 175 196 168Q176 196 150 196Q178 206 190 212Q152 224 122 204Z" fill="url(#wingFeathers)" stroke="#7dd3fc" stroke-width="1.2"/>
-      <polygon points="168,186 170,191 175,191 171,194 173,199 168,196 163,199 165,194 161,191 166,191" fill="#fff"/>
-      <path d="M94 134L146 134L154 164Q120 172 86 164Z" fill="#172554" stroke="#38bdf8"/>
-      <path d="M88 148Q76 152 78 162Q72 170 80 178Q78 186 88 186Q94 172 94 154Z" fill="#e0f2fe" stroke="#93c5fd" stroke-width="1.2"/>
-      <path d="M152 148Q164 152 162 162Q168 170 160 178Q162 186 152 186Q146 172 146 154Z" fill="#e0f2fe" stroke="#93c5fd" stroke-width="1.2"/>
-      <path d="M104 98L136 98L142 138L150 185L154 226Q142 234 130 226L130 192L120 162L110 192L110 226Q98 234 86 226L90 185L98 138Z" fill="url(#bodyCyan)" stroke="#7dd3fc" stroke-width="1.4"/>
-      <path d="M104 98L136 98L142 138L150 185L154 226Q142 234 130 226L130 192L120 162L110 192L110 226Q98 234 86 226L90 185L98 138Z" fill="url(#starDust)"/>
-      <path d="M88 205L110 205L110 226Q98 234 86 226Z" fill="url(#pawGrad)"/>
-      <path d="M130 205L152 205L154 226Q142 234 130 226Z" fill="url(#pawGrad)"/>
-      <line x1="93" y1="222" x2="93" y2="230" stroke="#bae6fd" stroke-width="1.4"/><line x1="102" y1="222" x2="102" y2="230" stroke="#bae6fd" stroke-width="1.4"/>
-      <line x1="138" y1="222" x2="138" y2="230" stroke="#bae6fd" stroke-width="1.4"/><line x1="147" y1="222" x2="147" y2="230" stroke="#bae6fd" stroke-width="1.4"/>
-      <path d="M120 130L122 137L129 139L122 141L120 148L118 141L111 139L118 137Z" fill="#fff"/>
-      <path d="M100 182L101.5 187L106.5 188.5L101.5 190L100 195L98.5 190L93.5 188.5L98.5 187Z" fill="#fff"/>
-      <path d="M140 182L141.5 187L146.5 188.5L141.5 190L140 195L138.5 190L133.5 188.5L138.5 187Z" fill="#fff"/>
-      <g class="wing-l">
-        <path d="M102 102Q66 72 48 96Q28 136 16 196Q26 198 32 180Q32 204 42 206Q48 184 52 172Q54 194 64 196Q68 172 72 158Q76 176 84 176Q92 145 102 118Z" fill="url(#wingFeathers)" stroke="#7dd3fc" stroke-width="1.4"/>
-        <path d="M102 102Q66 72 48 96Q28 136 16 196Q26 198 32 180Q32 204 42 206Q48 184 52 172Q54 194 64 196Q68 172 72 158Q76 176 84 176Q92 145 102 118Z" fill="url(#starDust)"/>
-        <polygon points="56,92 62,84 66,94 60,102" fill="#a5f3fc"/><polygon points="68,90 74,82 78,92 72,100" fill="#e0f2fe"/><polygon points="80,92 85,85 88,94 83,100" fill="#7dd3fc"/>
-      </g>
-      <g class="wing-r">
-        <path d="M138 102Q174 72 192 96Q212 136 224 196Q214 198 208 180Q208 204 198 206Q192 184 188 172Q186 194 176 196Q172 172 168 158Q164 176 156 176Q148 145 138 118Z" fill="url(#wingFeathers)" stroke="#7dd3fc" stroke-width="1.4"/>
-        <path d="M138 102Q174 72 192 96Q212 136 224 196Q214 198 208 180Q208 204 198 206Q192 184 188 172Q186 194 176 196Q172 172 168 158Q164 176 156 176Q148 145 138 118Z" fill="url(#starDust)"/>
-        <polygon points="184,92 178,84 174,94 180,102" fill="#a5f3fc"/><polygon points="172,90 166,82 162,92 168,100" fill="#e0f2fe"/><polygon points="160,92 155,85 152,94 157,100" fill="#7dd3fc"/>
-      </g>
-      <path d="M96 96L106 116L114 108L120 122L126 108L134 116L144 96Z" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.2"/>
-      <path d="M104 94Q120 103 136 94" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="2.5,2"/>
-      <circle cx="120" cy="100" r="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
-      <polygon points="86,52 82,16 110,36" fill="url(#furHead)" stroke="#bae6fd" stroke-width="1.4"/>
-      <polygon points="154,52 158,16 130,36" fill="url(#furHead)" stroke="#bae6fd" stroke-width="1.4"/>
-      <path d="M84 54Q74 64 82 72Q74 80 86 86Q94 94 120 94Q146 94 154 86Q166 80 158 72Q166 64 156 54Q144 34 120 34Q96 34 84 54Z" fill="url(#furHead)" stroke="#bae6fd" stroke-width="1.4"/>
-      <g id="eyes-open">
-        <ellipse cx="104" cy="64" rx="8.5" ry="10" fill="#0f172a"/><ellipse cx="104" cy="65" rx="6.5" ry="7.5" fill="#2563eb"/><circle cx="101" cy="60" r="3.2" fill="#fff"/><circle cx="106" cy="68" r="1.8" fill="#bae6fd"/>
-        <ellipse cx="136" cy="64" rx="8.5" ry="10" fill="#0f172a"/><ellipse cx="136" cy="65" rx="6.5" ry="7.5" fill="#2563eb"/><circle cx="133" cy="60" r="3.2" fill="#fff"/><circle cx="138" cy="68" r="1.8" fill="#bae6fd"/>
-      </g>
-      <g id="eyes-closed" style="display:none"><path d="M96 64Q104 71 112 64" fill="none" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round"/><path d="M128 64Q136 71 144 64" fill="none" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round"/></g>
-      <path d="M92 42Q104 30 120 38Q136 30 148 42Q142 54 134 52Q128 64 120 62Q112 64 106 52Q98 54 92 42Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/>
-      <polygon points="118,74 122,74 120,77" fill="#0f172a"/>
-      <path d="M116 81Q120 84 124 81" fill="none" stroke="#e0f2fe" stroke-width="1.6" stroke-linecap="round"/>
-    </svg>
+  <div id="scene" class="bg-home-pink">
+    <div class="loc-title" id="loc-name">Комната Кати</div>
+    <div class="hint-drag">Веди пальцем</div>
+    <div class="talk-popup" id="talk-popup">
+      <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:13px;">
+        <span>Разговор: <span id="talk-target">Алина</span></span>
+        <button onclick="closeTalk()" style="border:none;border-radius:50%;width:22px;height:22px;">✕</button>
+      </div>
+      <div id="talk-reply" style="font-size:13px;color:#6c5ce7;font-weight:bold;">Привет, Катя!</div>
+      <div style="display:flex;gap:5px;">
+        <input id="talk-input" type="text" placeholder="Напиши слово..." style="flex:1;padding:6px;border-radius:10px;border:1px solid #ccc;" />
+        <button onclick="sendTalk()" style="background:#6c5ce7;color:#fff;border:none;border-radius:10px;padding:6px 10px;">Сказать</button>
+      </div>
+    </div>
+    <div id="world-objects"></div>
+    <div id="katya" class="character" style="left:50%;top:70%;">
+      <div class="char-name">Катя</div>
+      <div id="katya-svg"></div>
+    </div>
+    <div class="floating-actions" id="floating-actions"></div>
   </div>
-</div>
-<div class="controls-area">
-  <div class="action-buttons" id="action-buttons"></div>
-  <div class="nav-bar">
-    <button class="nav-btn active" onclick="setLocation('home',this)"><span class="nav-icon">🏠</span>Дом</button>
-    <button class="nav-btn" onclick="setLocation('kitchen',this)"><span class="nav-icon">🥞</span>Кухня</button>
-    <button class="nav-btn" onclick="setLocation('school',this)"><span class="nav-icon">🏫</span>Школа</button>
-    <button class="nav-btn" onclick="setLocation('street',this)"><span class="nav-icon">❄️</span>Улица</button>
-    <button class="nav-btn" onclick="setLocation('shop',this)"><span class="nav-icon">🛍️</span>Магазин</button>
-    <button class="nav-btn" onclick="openChat()"><span class="nav-icon">💬</span>Чат</button>
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="goLocation('home', this)">🏠<span>Домой</span></button>
+    <button class="nav-btn" onclick="goLocation('street', this)">🌳<span>Улица</span></button>
+    <button class="nav-btn" onclick="goLocation('yard', this)">🛝<span>Площадка</span></button>
+    <button class="nav-btn" onclick="goLocation('school', this)">🏫<span>Школа</span></button>
+    <button class="nav-btn" onclick="openModal('map')">🗺️<span>Карта</span></button>
   </div>
-</div>
-<div class="modal-overlay" id="modal">
-  <div class="modal-card">
-    <div class="modal-header"><span id="modal-title">Окно</span><button class="close-btn" onclick="closeModal()">✕</button></div>
-    <div class="modal-body" id="modal-body"></div>
-  </div>
+  <div class="modal-overlay" id="modal"><div class="modal-card" id="modal-content"></div></div>
 </div>
 <script>
-let soundOn=true,audioCtx=null;
-function initAudio(){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC();}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();}
-function toggleSound(){soundOn=!soundOn;document.getElementById('snd-btn').textContent=soundOn?'🔊 Звук':'🔇 Без зв.';if(soundOn)playSnd('tap');}
-function playSnd(type){
-  if(!soundOn)return;initAudio();if(!audioCtx)return;
-  const now=audioCtx.currentTime;
-  const tone=(f,d,t='sine',v=0.14,delay=0)=>{
-    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-    o.type=t;o.frequency.setValueAtTime(f,now+delay);
-    g.gain.setValueAtTime(v,now+delay);g.gain.exponentialRampToValueAtTime(0.001,now+delay+d);
-    o.connect(g);g.connect(audioCtx.destination);o.start(now+delay);o.stop(now+delay+d);
+  function startWorld() {
+    document.getElementById('intro-screen').classList.add('hide');
+    showBubble('Добро пожаловать в Мир Кати! ✨');
+  }
+
+  const def = {
+    loc: 'home', roomTheme: 'bg-home-pink', outfit: 'default', food: 90, fun: 95, energy: 85, money: 200,
+    katyaX: 50, katyaY: 70, lying: false, dancing: false, walkingWithFriends: false,
+    ownedOutfits: ['default', 'school', 'dino', 'xmas'],
+    backpackItems: ['📓 Тетрадка', '✏️ Пенал', '🖊️ Ручка', '📱 Телефон'],
+    roomItems: ['🧸 Мишка', '🍎 Яблоко', '🍪 Печенье'],
+    photos: ['📸 Катя и друзья на экскурсии!'],
+    chats: {
+      'Школьный чат': [{ from: 'Эрика', text: 'Доброе утро, класс!' }, { from: 'Уля', text: 'Всем радужного дня! 🌈' }, { from: 'Лилу', text: 'Я уже за партой! 🐶' }],
+      'Алина': [{ from: 'Алина', text: 'Привет, Катя!' }],
+      'Яна': [{ from: 'Яна', text: 'Привет солнышко!' }],
+      'Микуэль': [{ from: 'Микуэль', text: 'Пойдём в ТЦ за вкусняшками!' }],
+      'Люмиэль': [{ from: 'Люмиэль', text: 'Привет, Катя!' }],
+      'Кварц': [{ from: 'Кварц', text: 'Привет, Катя!' }],
+      'Уля': [{ from: 'Уля', text: 'Приветик! Радужного дня! 🌈' }],
+      'Роза': [{ from: 'Роза', text: 'Привет... я Роза 🌹💜' }],
+      'Люниэль': [{ from: 'Люниэль', text: 'Приветик... какая тут красота 💜' }],
+      'Танцор': [{ from: 'Танцор', text: 'Привет! Потанцуем? 🕺🖤' }],
+      'Лилу': [{ from: 'Лилу', text: 'Гав-привет! Я Лилу! 🐶🧡' }],
+      'Десса': [{ from: 'Десса', text: 'Привет! Я Десса 🌈🥼' }],
+      'Ника': [{ from: 'Ника', text: 'Мур-мяу! Привет, Катя! 🐱🖤' }]
+    },
+    activeChat: 'Школьный чат', tiktokIndex: 0
   };
-  if(type==='tap')tone(520,0.08,'sine',0.1);
-  else if(type==='purr'){tone(130,0.35,'triangle',0.18,0);tone(145,0.35,'triangle',0.16,0.12);tone(660,0.25,'sine',0.08,0.15);}
-  else if(type==='coin'){tone(987,0.1,'sine',0.15,0);tone(1318,0.28,'sine',0.15,0.09);}
-  else if(type==='eat'){tone(360,0.1,'triangle',0.15,0);tone(480,0.12,'triangle',0.15,0.1);tone(620,0.18,'sine',0.12,0.2);}
-  else if(type==='win'){tone(523,0.12,'sine',0.15,0);tone(659,0.12,'sine',0.15,0.11);tone(784,0.12,'sine',0.15,0.22);tone(1046,0.3,'sine',0.16,0.33);}
-  else if(type==='snow'){tone(820,0.08,'sine',0.12,0);tone(1100,0.1,'sine',0.1,0.05);}
-  else if(type==='msg'){tone(587,0.1,'sine',0.12,0);tone(880,0.16,'sine',0.12,0.08);}
-  else if(type==='sleep'){tone(392,0.25,'sine',0.1,0);tone(329,0.35,'sine',0.1,0.22);}
-}
+  let state = JSON.parse(localStorage.getItem('katya_v9')) || def;
+  if (!state.ownedOutfits) state.ownedOutfits = ['default', 'school', 'dino', 'xmas'];
+  if (!state.photos) state.photos = ['📸 Катя и друзья на экскурсии!'];
+  state.lying = false; state.dancing = false;
+  function save() { try { localStorage.setItem('katya_v9', JSON.stringify(state)); } catch(e){} }
 
-const defSt={coins:50,hunger:80,thirst:80,happy:90,energy:85,backpack:[{name:'🥞 Тёплые блинчики',hunger:25,thirst:0,happy:10},{name:'🥛 Черничный йогурт',hunger:12,thirst:22,happy:8}],grades:[{subject:'Математика',grade:5},{subject:'Магия крыльев',grade:5}],scheduleIdx:0,chatHistory:[{sender:'bot',text:'Привет! Я Меовиель ✨ Так рад, что ты со мной!'}],lastVisit:Date.now()};
-let state=JSON.parse(localStorage.getItem('meoviel_save_v2'))||defSt;
-let currentLoc='home',isSleeping=false,snowballScore=0,snowballTimer=null,bubbleTimeout;
-const subjects=['Математика','Чтение','Рисование звёзд','Магия крыльев'];
+  const melodyQuiz = [
+    { notes: '🎶 До — Ми — Соль — До! (Весёлая зарядка)', options: ['Утренняя зарядка 🏃‍♀️', 'Колыбельная 🌙', 'Звонок на урок 🔔'], answer: 0 },
+    { notes: '🎵 Соль — Ми — Ми — Фа — Ре — Ре! (Зимняя песенка)', options: ['В лесу родилась ёлочка 🎄', 'Танец маленьких утят 🦆', 'Пусть бегут неуклюже 🎂'], answer: 0 },
+    { notes: '🎶 Ля — Ля — Си — До — Си — Ля! (Школьный вальс)', options: ['Школьный звонок 🔔', 'Песенка про лето ☀️', 'Космический полёт 🚀'], answer: 0 }
+  ];
 
-function saveGame(){state.lastVisit=Date.now();localStorage.setItem('meoviel_save_v2',JSON.stringify(state));}
-function checkOffline(){
-  const mins=Math.floor((Date.now()-(state.lastVisit||Date.now()))/60000);
-  if(mins>=2){
-    state.coins+=15;state.grades.push({subject:'Домашка (офлайн)',grade:5});
-    const note='Пока тебя не было ('+mins+' мин.), я сделал домашку и получил 5 (+15 🪙)!';
-    state.chatHistory.push({sender:'bot',text:note});saveGame();
-    openModal('💌 Записка от Меовиеля','<div style="text-align:center"><p>'+note+'</p><button class="btn" onclick="closeModal()">Обнять 💙</button></div>');
+  function furnSVG(t) {
+    if (t === 'bed') return '<svg width="135" height="90" viewBox="0 0 135 90"><ellipse cx="67" cy="84" rx="60" ry="5" fill="rgba(0,0,0,0.18)"/><rect x="6" y="14" width="12" height="70" rx="4" fill="#a0522d" stroke="#2d3436" stroke-width="2"/><rect x="116" y="34" width="12" height="50" rx="4" fill="#a0522d" stroke="#2d3436" stroke-width="2"/><rect x="14" y="50" width="106" height="22" rx="4" fill="#deb887" stroke="#2d3436" stroke-width="2"/><rect x="16" y="38" width="102" height="18" rx="6" fill="#fff"/><rect x="46" y="37" width="72" height="22" rx="6" fill="#fd79a8" stroke="#e84393" stroke-width="2"/><rect x="20" y="28" width="26" height="14" rx="6" fill="#ffeaa7"/></svg>';
+    if (t === 'wardrobe') return '<svg width="95" height="135" viewBox="0 0 95 135"><ellipse cx="47" cy="129" rx="40" ry="5" fill="rgba(0,0,0,0.18)"/><rect x="10" y="10" width="75" height="118" rx="6" fill="#c89666" stroke="#2d3436" stroke-width="2"/><rect x="16" y="16" width="30" height="90" rx="3" fill="#e6b89c"/><rect x="49" y="16" width="30" height="90" rx="3" fill="#e6b89c"/><circle cx="42" cy="60" r="3" fill="#2d3436"/><circle cx="53" cy="60" r="3" fill="#2d3436"/></svg>';
+    if (t === 'xmasTree') return '<svg width="105" height="145" viewBox="0 0 105 145"><ellipse cx="52" cy="138" rx="36" ry="5" fill="rgba(0,0,0,0.18)"/><rect x="45" y="112" width="14" height="24" rx="3" fill="#8d5b4c" stroke="#2d3436" stroke-width="2"/><polygon points="52,18 20,64 84,64" fill="#00b894" stroke="#2d3436" stroke-width="2"/><polygon points="52,42 14,90 90,90" fill="#00a884" stroke="#2d3436" stroke-width="2"/><polygon points="52,66 10,116 94,116" fill="#009473" stroke="#2d3436" stroke-width="2"/><polygon points="52,4 56,13 65,13 58,19 60,28 52,22 44,28 46,19 39,13 48,13" fill="#ffeaa7" stroke="#e17055" stroke-width="1.5"/><circle class="garland-blink" cx="38" cy="52" r="4" fill="#ff7675"/><circle class="garland-blink" cx="64" cy="56" r="4" fill="#74b9ff"/><circle class="garland-blink" cx="32" cy="78" r="4.5" fill="#ffeaa7"/><circle class="garland-blink" cx="54" cy="84" r="4.5" fill="#fd79a8"/><circle class="garland-blink" cx="72" cy="76" r="4.5" fill="#55efc4"/><circle class="garland-blink" cx="26" cy="105" r="5" fill="#ff7675"/><circle class="garland-blink" cx="52" cy="110" r="5" fill="#ffeaa7"/><circle class="garland-blink" cx="78" cy="104" r="5" fill="#74b9ff"/><rect x="18" y="122" width="18" height="14" rx="2" fill="#ff7675" stroke="#2d3436" stroke-width="1.5"/><rect x="70" y="120" width="20" height="16" rx="2" fill="#74b9ff" stroke="#2d3436" stroke-width="1.5"/></svg>';
+    if (t === 'bath') return '<svg width="145" height="90" viewBox="0 0 145 90"><ellipse cx="72" cy="84" rx="64" ry="5" fill="rgba(0,0,0,0.15)"/><path d="M12,42 L133,42 L124,78 Q120,84 110,84 L35,84 Q25,84 21,78 Z" fill="#fff" stroke="#2d3436" stroke-width="2"/><rect x="8" y="36" width="129" height="8" rx="4" fill="#74b9ff" stroke="#2d3436" stroke-width="1.8"/><path d="M122,36 L122,18 Q122,12 114,12 L108,12" fill="none" stroke="#b2bec3" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="30" r="7" fill="#fff" opacity="0.85"/><circle cx="52" cy="27" r="9" fill="#fff" opacity="0.85"/><circle cx="68" cy="31" r="6" fill="#fff" opacity="0.85"/><circle cx="84" cy="28" r="8" fill="#fff" opacity="0.85"/></svg>';
+    if (t === 'sink') return '<svg width="85" height="125" viewBox="0 0 85 125"><rect x="18" y="8" width="49" height="44" rx="8" fill="#dff9fb" stroke="#74b9ff" stroke-width="2"/><line x1="26" y1="18" x2="38" y2="32" stroke="#fff" stroke-width="2.5"/><path d="M14,62 L71,62 L64,78 L21,78 Z" fill="#fff" stroke="#2d3436" stroke-width="2"/><rect x="36" y="78" width="13" height="42" rx="3" fill="#dfe6e9" stroke="#2d3436" stroke-width="2"/><path d="M42,62 L42,52 Q42,48 48,48" fill="none" stroke="#636e72" stroke-width="3.5" stroke-linecap="round"/><rect x="54" y="54" width="10" height="8" rx="2" fill="#ff7675"/></svg>';
+    if (t === 'fridge') return '<svg width="85" height="130" viewBox="0 0 85 130"><rect x="12" y="6" width="60" height="118" rx="8" fill="#dfe6e9" stroke="#2d3436" stroke-width="2"/><line x1="12" y1="52" x2="72" y2="52" stroke="#2d3436" stroke-width="2"/><rect x="20" y="22" width="4" height="20" rx="2" fill="#636e72"/><rect x="20" y="64" width="4" height="28" rx="2" fill="#636e72"/></svg>';
+    if (t === 'table') return '<svg width="115" height="80" viewBox="0 0 115 80"><rect x="10" y="26" width="95" height="12" rx="4" fill="#c89666" stroke="#2d3436" stroke-width="2"/><rect x="20" y="38" width="10" height="38" fill="#a0522d" stroke="#2d3436" stroke-width="2"/><rect x="85" y="38" width="10" height="38" fill="#a0522d" stroke="#2d3436" stroke-width="2"/><ellipse cx="45" cy="22" rx="14" ry="5" fill="#fff"/><rect x="70" y="12" width="12" height="14" rx="2" fill="#ff7675"/></svg>';
+    if (t === 'desk') return '<svg width="70" height="58" viewBox="0 0 85 72"><rect x="6" y="22" width="73" height="10" rx="3" fill="#deb887" stroke="#2d3436" stroke-width="2"/><rect x="14" y="32" width="8" height="36" fill="#a0522d" stroke="#2d3436" stroke-width="2"/><rect x="63" y="32" width="8" height="36" fill="#a0522d" stroke="#2d3436" stroke-width="2"/><rect x="22" y="14" width="22" height="8" rx="1" fill="#fff" stroke="#0984e3" stroke-width="1.5"/><rect x="50" y="16" width="16" height="6" rx="2" fill="#fd79a8"/></svg>';
+    if (t === 'swing') return '<svg width="105" height="125" viewBox="0 0 105 125"><line x1="22" y1="12" x2="10" y2="118" stroke="#e17055" stroke-width="5"/><line x1="83" y1="12" x2="95" y2="118" stroke="#e17055" stroke-width="5"/><line x1="16" y1="12" x2="89" y2="12" stroke="#d63031" stroke-width="6"/><line x1="38" y1="12" x2="38" y2="85" stroke="#636e72" stroke-width="2"/><line x1="67" y1="12" x2="67" y2="85" stroke="#636e72" stroke-width="2"/><rect x="30" y="85" width="45" height="8" rx="3" fill="#fdcb6e" stroke="#2d3436" stroke-width="2"/></svg>';
+    if (t === 'mall') return '<svg width="185" height="150" viewBox="0 0 185 150"><rect x="10" y="28" width="165" height="116" rx="8" fill="#ffeaa7" stroke="#2d3436" stroke-width="2.5"/><rect x="6" y="12" width="173" height="22" rx="6" fill="#ff7675" stroke="#2d3436" stroke-width="2.5"/><text x="92" y="27" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">ТОРГОВЫЙ ЦЕНТР</text><rect x="22" y="46" width="38" height="36" rx="4" fill="#81ecec" stroke="#2d3436" stroke-width="2"/><rect x="125" y="46" width="38" height="36" rx="4" fill="#81ecec" stroke="#2d3436" stroke-width="2"/><rect x="70" y="46" width="45" height="36" rx="4" fill="#fab1a0" stroke="#2d3436" stroke-width="2"/><rect x="68" y="92" width="50" height="52" rx="4" fill="#74b9ff" stroke="#2d3436" stroke-width="2.5"/><line x1="93" y1="92" x2="93" y2="144" stroke="#2d3436" stroke-width="2"/></svg>';
+    return '<svg width="90" height="125" viewBox="0 0 90 125"><rect x="38" y="65" width="14" height="55" rx="4" fill="#8d5b4c" stroke="#2d3436" stroke-width="2"/><circle cx="45" cy="45" r="30" fill="#00b894" stroke="#2d3436" stroke-width="2"/><circle cx="28" cy="55" r="20" fill="#55efc4"/><circle cx="62" cy="55" r="20" fill="#55efc4"/></svg>';
   }
-}
-function updateUI(){
-  state.hunger=Math.max(0,Math.min(100,state.hunger));state.thirst=Math.max(0,Math.min(100,state.thirst));
-  state.happy=Math.max(0,Math.min(100,state.happy));state.energy=Math.max(0,Math.min(100,state.energy));
-  document.getElementById('coins-val').textContent=state.coins;
-  document.getElementById('hunger-txt').textContent=state.hunger+'%';document.getElementById('hunger-bar').style.width=state.hunger+'%';
-  document.getElementById('thirst-txt').textContent=state.thirst+'%';document.getElementById('thirst-bar').style.width=state.thirst+'%';
-  document.getElementById('happy-txt').textContent=state.happy+'%';document.getElementById('happy-bar').style.width=state.happy+'%';
-  document.getElementById('energy-txt').textContent=state.energy+'%';document.getElementById('energy-bar').style.width=state.energy+'%';
-  saveGame();
-}
-function say(t){
-  const b=document.getElementById('speech-bubble');b.textContent=t;b.classList.add('show');
-  clearTimeout(bubbleTimeout);bubbleTimeout=setTimeout(()=>b.classList.remove('show'),2800);
-}
-const petEl=document.getElementById('meoviel');
-let isDrag=false,sX,sY,oX,oY,moved=false;
-petEl.addEventListener('pointerdown',e=>{initAudio();isDrag=true;moved=false;petEl.classList.remove('floating');sX=e.clientX;sY=e.clientY;oX=petEl.offsetLeft;oY=petEl.offsetTop;petEl.setPointerCapture(e.pointerId);});
-petEl.addEventListener('pointermove',e=>{
-  if(!isDrag)return;const dx=e.clientX-sX,dy=e.clientY-sY;if(Math.abs(dx)>5||Math.abs(dy)>5)moved=true;
-  const sc=document.getElementById('scene');
-  petEl.style.left=Math.max(-20,Math.min(sc.clientWidth-petEl.clientWidth+20,oX+dx))+'px';
-  petEl.style.top=Math.max(0,Math.min(sc.clientHeight-petEl.clientHeight+10,oY+dy))+'px';
-});
-petEl.addEventListener('pointerup',e=>{
-  if(!isDrag)return;isDrag=false;petEl.classList.add('floating');petEl.releasePointerCapture(e.pointerId);
-  if(!moved){petMeoviel();}else if(currentLoc==='home'){
-    const pr=petEl.getBoundingClientRect(),d=document.getElementById('prop-desk'),b=document.getElementById('prop-bed');
-    if(d&&ov(pr,d.getBoundingClientRect()))doHomework();else if(b&&ov(pr,b.getBoundingClientRect()))toggleSleep(true);
-  }
-});
-function ov(r1,r2){return!(r1.right<r2.left||r1.left>r2.right||r1.bottom<r2.top||r1.top>r2.bottom);}
-function setLocation(loc,btn){
-  playSnd('tap');
-  if(isSleeping&&loc!=='home')toggleSleep(false);
-  clearInterval(snowballTimer);document.querySelectorAll('.snow-target').forEach(e=>e.remove());
-  currentLoc=loc;document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');
-  document.getElementById('scene').className='scene '+loc;
-  document.getElementById('worn-backpack').style.display=(loc==='school')?'block':'none';
-  const props=document.getElementById('env-props'),acts=document.getElementById('action-buttons');
-  props.innerHTML='';acts.innerHTML='';
-  petEl.style.left='calc(50% - 122px)';petEl.style.top=(loc==='school')?'calc(54% - 115px)':'calc(45% - 125px)';
-  if(loc==='home'){
-    props.innerHTML='<div class="prop prop-desk" id="prop-desk" onclick="doHomework()"><div class="prop-icon">🪔📚</div><div>Стол (Уроки)</div></div><div class="prop prop-floor-bag" onclick="openBackpack()"><div>🎒 Рюкзак ('+state.backpack.length+')</div></div><div class="prop prop-bed" id="prop-bed" onclick="toggleSleep()"><div class="prop-icon">🛏️✨</div><div>Кровать</div></div>';
-    acts.innerHTML='<button class="btn" onclick="petMeoviel()">✋ Погладить</button><button class="btn" onclick="doHomework()">📝 Уроки</button><button class="btn" onclick="toggleSleep()">🛏️ '+(isSleeping?'Разбудить':'Спать')+'</button><button class="btn" onclick="openBackpack()">🎒 Рюкзак</button>';
-  }else if(loc==='kitchen'){
-    props.innerHTML='<div class="prop" style="top:14px;left:50%;transform:translateX(-50%);width:80%"><div style="font-weight:700;color:#7dd3fc">🍽️ Кухня Меовиеля</div></div>';
-    acts.innerHTML='<button class="btn" onclick="feedK(1)">🥞 Блины</button><button class="btn" onclick="feedK(2)">🥛 Йогурт</button><button class="btn" onclick="feedK(3)">💧 Вода</button><button class="btn" onclick="openBackpack()">🎒 Из рюкзака</button>';
-  }else if(loc==='school'){
-    const s=subjects[state.scheduleIdx%subjects.length];
-    props.innerHTML='<div class="prop prop-board" onclick="boardTask()"><div style="font-size:11px;color:#a7f3d0">Урок: <b>'+s+'</b></div><div style="font-size:13px;font-weight:700;margin-top:3px">🧑‍🏫 Нажми для ответа у доски!</div></div>';
-    acts.innerHTML='<button class="btn" onclick="boardTask()">📐 К доске!</button><button class="btn" onclick="openBackpack()">🔔 Переменка</button><button class="btn btn-gold" onclick="openDiary()">📓 Дневник</button><button class="btn" onclick="state.scheduleIdx++;setLocation(\'school\')">⏭️ След. урок</button>';
-    say('Я надел рюкзачок! Урок: '+s+' 🎒');
-  }else if(loc==='street'){
-    props.innerHTML='<div class="prop" style="top:14px;left:14px">❄️ Снежная полянка</div>';
-    acts.innerHTML='<button class="btn" onclick="walkSt()">🐾 Погулять</button><button class="btn" onclick="startSnow()">⛄ Снежки</button><button class="btn" onclick="petMeoviel()">✋ Погладить</button>';
-    say('Поиграем на улице? ❄️');
-  }else if(loc==='shop'){
-    props.innerHTML='<div class="prop" style="top:14px;left:50%;transform:translateX(-50%);width:85%"><div style="font-weight:700;color:#e9d5ff">🛍️ Магазин вкусняшек</div></div>';
-    acts.innerHTML='<button class="btn btn-gold" onclick="openShop()">🛒 Витрина</button><button class="btn" onclick="openBackpack()">🎒 Рюкзак</button>';
-    openShop();
-  }
-}
-function petMeoviel(){playSnd('purr');if(isSleeping){say('Мрр... я сплю 💤');return;}state.happy+=8;updateUI();say('Мур-мур! Крылышки сияют ✨💙');}
-function toggleSleep(f){
-  playSnd('sleep');
-  isSleeping=(typeof f==='boolean')?f:!isSleeping;
-  document.getElementById('eyes-open').style.display=isSleeping?'none':'block';
-  document.getElementById('eyes-closed').style.display=isSleeping?'block':'none';
-  document.getElementById('zzz').style.display=isSleeping?'block':'none';
-  if(isSleeping){state.energy+=25;say('Спокойной ночи... Zzz 💤');}else{say('Я выспался! ✨');}
-  updateUI();setLocation('home');
-}
-function feedK(t){
-  playSnd('eat');
-  if(t===1){state.hunger+=25;state.happy+=10;say('Ммм, блинчики! 🥞✨');}
-  else if(t===2){state.hunger+=12;state.thirst+=20;state.happy+=8;say('Вкусный йогурт! 🥛💙');}
-  else{state.thirst+=30;say('Свежая водичка! 💧');}
-  updateUI();
-}
-function doHomework(){
-  if(isSleeping)toggleSleep(false);
-  if(state.energy<15){playSnd('tap');say('Я устал, пора спать 💤');return;}
-  playSnd('win');
-  state.energy-=12;state.happy+=5;state.coins+=10;state.grades.push({subject:'Домашка',grade:5});
-  updateUI();say('Домашка готова! +10 🪙📚');
-}
 
-// Subject-specific board tasks!
-function boardTask(){
-  playSnd('tap');
-  const s=subjects[state.scheduleIdx%subjects.length];
-  let q='',opts=[];
-  if(s==='Математика'){
-    const a=Math.floor(Math.random()*9)+2,b=Math.floor(Math.random()*9)+2,ans=a+b;
-    q='Реши пример у доски:<br><b style="font-size:22px;color:#38bdf8">'+a+' + '+b+' = ?</b>';
-    opts=[{t:ans,ok:true},{t:ans+2,ok:false},{t:ans-1,ok:false}];
-  }else if(s==='Чтение'){
-    const tasks=[
-      {q:'Вставь пропущенную букву:<br><b style="font-size:20px;color:#38bdf8">ЗВ_ЗДОЧКА</b>',opts:[{t:'Ё',ok:true},{t:'И',ok:false},{t:'А',ok:false}]},
-      {q:'Вставь пропущенную букву:<br><b style="font-size:20px;color:#38bdf8">КРЫЛ_ШКИ</b>',opts:[{t:'Ы',ok:true},{t:'И',ok:false},{t:'У',ok:false}]},
-      {q:'Кто главный герой нашей игры?<br><b style="font-size:20px;color:#38bdf8">МЕОВИ_ЛЬ</b>',opts:[{t:'Е',ok:true},{t:'О',ok:false},{t:'Я',ok:false}]}
-    ];
-    const pick=tasks[Math.floor(Math.random()*tasks.length)];q=pick.q;opts=pick.opts;
-  }else if(s==='Рисование звёзд'){
-    const tasks=[
-      {q:'Какой цвет получится, если смешать синий и белый?',opts:[{t:'Голубой',ok:true},{t:'Зелёный',ok:false},{t:'Красный',ok:false}]},
-      {q:'Каким цветом сияют звёздочки на шерсти Меовиеля?',opts:[{t:'Бело-голубым',ok:true},{t:'Чёрным',ok:false},{t:'Коричневым',ok:false}]}
-    ];
-    const pick=tasks[Math.floor(Math.random()*tasks.length)];q=pick.q;opts=pick.opts;
-  }else{
-    const tasks=[
-      {q:'Какое заклинание зажигает звёзды на крыльях?',opts:[{t:'Люмос Астра ✨',ok:true},{t:'Аква Брызг 💧',ok:false},{t:'Сонный Храп 💤',ok:false}]},
-      {q:'Что помогает Меовиелю высоко летать?',opts:[{t:'Сияющие крылья',ok:true},{t:'Тяжёлый портфель',ok:false},{t:'Снежный ком',ok:false}]}
-    ];
-    const pick=tasks[Math.floor(Math.random()*tasks.length)];q=pick.q;opts=pick.opts;
+  function katyaSVG() {
+    const bp = state.loc !== 'home' && state.loc !== 'kitchen' && state.loc !== 'bathroom';
+    let dc = '#2d55b4', pc = '#ffffff', hat = '';
+    if (state.outfit === 'dino') { dc = '#00b894'; pc = '#00b894'; hat = '<path d="M35,13 L40,4 L45,12 L50,3 L55,12 L60,4 L65,13 Z" fill="#00b894"/>'; }
+    else if (state.outfit === 'xmas') { dc = '#d63031'; hat = '<path d="M32,16 L50,1 L68,16 Z" fill="#d63031"/><circle cx="50" cy="1" r="4" fill="#fff"/>'; }
+    else if (state.outfit === 'school') { dc = '#34495e'; pc = '#2c3e50'; }
+    else if (state.outfit === 'princess') { dc = '#fd79a8'; pc = '#ffeaa7'; hat = '<polygon points="36,15 42,6 50,14 58,6 64,15" fill="#ffeaa7"/>'; }
+    else if (state.outfit === 'cat') { dc = '#6c5ce7'; pc = '#a29bfe'; hat = '<polygon points="28,20 34,5 44,17" fill="#6c5ce7"/><polygon points="72,20 66,5 56,17" fill="#6c5ce7"/>'; }
+    else if (state.outfit === 'unicorn') { dc = '#81ecec'; pc = '#fab1a0'; hat = '<polygon points="46,15 50,1 54,15" fill="#ffeaa7"/>'; }
+    return '<svg width="86" height="135" viewBox="0 0 100 165">' +
+      (bp ? '<rect x="24" y="64" width="52" height="36" rx="10" fill="#ff7675" stroke="#1e1e1e" stroke-width="2" onclick="openModal(\'backpack\')"/>' : '') +
+      '<path d="M27,20 Q12,24 16,66 L22,55 L26,68 L29,44 Z" fill="#c08a50" stroke="#1e1e1e" stroke-width="2"/>' +
+      '<path d="M73,20 Q88,24 84,66 L78,55 L74,68 L71,44 Z" fill="#c08a50" stroke="#1e1e1e" stroke-width="2"/>' +
+      '<path d="M36,104 L48,104 L47,156 L31,156 Q31,134 36,104 Z" fill="' + pc + '" stroke="#1e1e1e" stroke-width="2"/>' +
+      '<path d="M52,104 L64,104 Q69,134 69,156 L53,156 Z" fill="' + pc + '" stroke="#1e1e1e" stroke-width="2"/>' +
+      '<path d="M36,64 L64,64 L71,105 Q67,110 62,105 Q56,110 50,105 Q44,110 38,105 Q33,110 29,105 Z" fill="' + dc + '" stroke="#1e1e1e" stroke-width="2"/>' +
+      '<polygon points="44,61 50,69 50,62" fill="#fff" stroke="#1e1e1e" stroke-width="1.5"/>' +
+      '<polygon points="56,61 50,69 50,62" fill="#fff" stroke="#1e1e1e" stroke-width="1.5"/>' +
+      '<path d="M36,68 L24,84 L17,67" fill="none" stroke="' + dc + '" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M64,68 L76,84 L83,67" fill="none" stroke="' + dc + '" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="17" cy="63" r="6" fill="#f3cbb2" stroke="#1e1e1e" stroke-width="1.8"/>' +
+      '<circle cx="83" cy="63" r="6" fill="#f3cbb2" stroke="#1e1e1e" stroke-width="1.8"/>' +
+      '<ellipse cx="50" cy="36" rx="24" ry="20" fill="#f3cbb2" stroke="#1e1e1e" stroke-width="2"/>' +
+      '<path d="M26,35 Q26,12 50,14 Q74,12 74,35 Q62,25 50,24 Q38,25 26,35 Z" fill="#c08a50" stroke="#1e1e1e" stroke-width="2"/>' +
+      hat +
+      '<ellipse cx="39" cy="39" rx="6.5" ry="5.5" fill="#fff" stroke="#1e1e1e" stroke-width="1.8"/><circle cx="39" cy="39" r="4.5" fill="#174c4f"/><circle cx="39" cy="39" r="3" fill="#091518"/><circle cx="37.5" cy="37.5" r="1.3" fill="#fff"/><path d="M32,36 L46,36" stroke="#1e1e1e" stroke-width="2"/>' +
+      '<ellipse cx="61" cy="39" rx="6.5" ry="5.5" fill="#fff" stroke="#1e1e1e" stroke-width="1.8"/><circle cx="61" cy="39" r="4.5" fill="#174c4f"/><circle cx="61" cy="39" r="3" fill="#091518"/><circle cx="59.5" cy="37.5" r="1.3" fill="#fff"/><path d="M54,36 L68,36" stroke="#1e1e1e" stroke-width="2"/>' +
+      '<path d="M47,50 Q48.5,52 50,50 Q51.5,52 53,50" fill="none" stroke="#1e1e1e" stroke-width="1.6"/>' +
+    '</svg>';
   }
-  opts.sort(()=>Math.random()-.5);
-  openModal('📐 Урок: '+s,'<p style="text-align:center;font-size:15px">'+q+'</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">'+opts.map(o=>'<button class="btn" style="font-size:16px" onclick="ansB('+o.ok+')">'+o.t+'</button>').join('')+'</div>');
-}
-function ansB(ok){
-  closeModal();const s=subjects[state.scheduleIdx%subjects.length];
-  if(ok){playSnd('win');state.grades.push({subject:s,grade:5});state.coins+=20;state.happy+=12;state.energy-=10;say('Пятёрка по предмету «'+s+'» и +20 🪙! 🎉');}
-  else{playSnd('tap');state.grades.push({subject:s,grade:4});state.coins+=5;say('Поставили 4, в следующий раз будет 5! 💙');}
-  updateUI();
-}
-function openDiary(){
-  playSnd('tap');
-  const r=state.grades.slice().reverse().map(g=>'<div class="list-item"><span>📘 '+g.subject+'</span><b style="color:'+(g.grade===5?'#34d399':'#fbbf24')+'">'+g.grade+'</b></div>').join('');
-  openModal('📓 Дневник Меовиеля',r);
-}
-const cat=[{name:'🥞 Блины',price:15,hunger:25,thirst:0,happy:10},{name:'🥛 Йогурт',price:12,hunger:12,thirst:22,happy:8},{name:'🧃 Сок',price:10,hunger:5,thirst:30,happy:10},{name:'🍰 Тортик',price:25,hunger:35,thirst:5,happy:25}];
-function openShop(){
-  playSnd('tap');
-  openModal('🛍️ Магазин',cat.map((it,i)=>'<div class="list-item"><div><b>'+it.name+'</b></div><button class="btn btn-gold" onclick="buy('+i+')">🪙 '+it.price+'</button></div>').join(''));
-}
-function buy(i){
-  const it=cat[i];if(state.coins<it.price){playSnd('tap');alert('Не хватает монеток!');return;}
-  playSnd('coin');state.coins-=it.price;state.backpack.push({...it});updateUI();say('Купили '+it.name+' в рюкзак! 🎒');
-}
-function openBackpack(){
-  playSnd('tap');
-  if(!state.backpack.length){openModal('🎒 Рюкзак','<p style="text-align:center">Рюкзачок пуст!</p>');return;}
-  openModal('🎒 Рюкзачок',state.backpack.map((it,i)=>'<div class="list-item"><span>'+it.name+'</span><button class="btn" onclick="eatB('+i+')">Съесть</button></div>').join(''));
-}
-function eatB(i){
-  playSnd('eat');
-  const it=state.backpack[i];state.backpack.splice(i,1);state.hunger+=it.hunger;state.thirst+=it.thirst;state.happy+=it.happy;
-  updateUI();closeModal();if(currentLoc==='home')setLocation('home');say('Съел '+it.name+' 😋✨');
-}
-function walkSt(){
-  state.happy+=12;state.energy-=8;const c=Math.random()>.4?6:0;state.coins+=c;updateUI();
-  if(c){playSnd('coin');say('Нашли '+c+' монеток в снегу! ❄️🪙');}else{playSnd('tap');say('Отличная прогулка! 💙');}
-}
-function startSnow(){
-  playSnd('tap');clearInterval(snowballTimer);snowballScore=0;say('Лови снежки! ⛄');
-  snowballTimer=setInterval(()=>{
-    if(currentLoc!=='street'){clearInterval(snowballTimer);return;}
-    const sc=document.getElementById('scene'),sb=document.createElement('div');
-    sb.className='snow-target';sb.textContent='❄️';
-    sb.style.left=Math.floor(Math.random()*(sc.clientWidth-50))+'px';
-    sb.style.top=Math.floor(Math.random()*(sc.clientHeight-90)+40)+'px';
-    sb.onclick=()=>{playSnd('snow');snowballScore++;state.happy+=2;if(snowballScore%5===0){playSnd('coin');state.coins+=5;say('Поймал '+snowballScore+'! +5 🪙');}updateUI();sb.remove();};
-    sc.appendChild(sb);setTimeout(()=>sb.remove(),1600);
-  },850);
-}
-function openChat(){
-  playSnd('tap');
-  openModal('💬 Чат с Меовиелем','<div class="chat-messages" id="cbox">'+state.chatHistory.map(m=>'<div class="msg '+m.sender+'">'+m.text+'</div>').join('')+'</div><div class="chat-input-row"><input class="chat-input" id="cinp" placeholder="Напиши..." onkeydown="if(event.key===\'Enter\')sendChat()"><button class="btn" onclick="sendChat()">➤</button></div>');
-  const b=document.getElementById('cbox');b.scrollTop=b.scrollHeight;
-}
-function sendChat(){
-  const inp=document.getElementById('cinp'),t=inp.value.trim();if(!t)return;
-  playSnd('msg');
-  state.chatHistory.push({sender:'user',text:t});
-  const low=t.toLowerCase();let rep='Мур-мур! Как здорово с тобой болтать ✨💙';
-  if(low.includes('привет')||low.includes('добр'))rep='Доброе утро и привет! Мои крылышки так рады тебя видеть ✨';
-  else if(low.includes('дела'))rep='У меня всё волшебно! Счастье '+state.happy+'%, монеток '+state.coins+' 🪙';
-  else if(low.includes('люблю')||low.includes('мил'))rep='Ой, я засмущался и засиял! Я тебя тоже очень люблю 💙🦊';
-  else if(low.includes('школ')||low.includes('урок'))rep='В школе здорово! Пойдём решим задание у доски? 📐';
-  else if(low.includes('есть')||low.includes('блин'))rep='Обожаю блинчики и йогурт! Заглянем на кухню? 🥞';
-  state.chatHistory.push({sender:'bot',text:rep});saveGame();openChat();
-}
-function openModal(t,h){document.getElementById('modal-title').textContent=t;document.getElementById('modal-body').innerHTML=h;document.getElementById('modal').classList.add('open');}
-function closeModal(){playSnd('tap');document.getElementById('modal').classList.remove('open');}
-setLocation('home');updateUI();checkOffline();
+
+  function friendSVG(t) {
+    if (t === 'ulya') return '<svg width="86" height="125" viewBox="0 0 100 130"><path d="M18,35 Q10,85 20,115 L80,115 Q90,85 82,35 Z" fill="#a29bfe" stroke="#2d3436" stroke-width="2"/><rect x="36" y="96" width="11" height="24" rx="4" fill="#f7d3ba"/><rect x="53" y="96" width="11" height="24" rx="4" fill="#f7d3ba"/><rect x="35" y="108" width="13" height="14" rx="3" fill="#fff"/><rect x="52" y="108" width="13" height="14" rx="3" fill="#fff"/><path d="M34,68 L22,92 L32,94 L38,74 Z M66,68 L78,92 L68,94 L62,74 Z" fill="#ffeaa7"/><path d="M35,66 L65,66 L70,98 L30,98 Z" fill="#74b9ff" stroke="#2d3436" stroke-width="2"/><path d="M50,18 Q50,8 55,6" fill="none" stroke="#00b894" stroke-width="2"/><ellipse cx="57" cy="6" rx="4" ry="2" fill="#55efc4"/><ellipse cx="50" cy="44" rx="24" ry="21" fill="#f7d3ba" stroke="#2d3436" stroke-width="2"/><path d="M24,42 Q26,16 50,16 Q74,16 76,42 L64,30 L56,42 L50,28 L44,42 L36,30 Z" fill="#ff7675" stroke="#2d3436" stroke-width="2"/><circle cx="38" cy="44" r="9" fill="#fff" stroke="#2d3436" stroke-width="2"/><circle cx="38" cy="44" r="6.5" fill="#111"/><circle cx="62" cy="44" r="9" fill="#fff" stroke="#2d3436" stroke-width="2"/><circle cx="62" cy="44" r="6.5" fill="#111"/><path d="M47,55 Q50,60 53,55 Z" fill="#ff7675"/></svg>';
+    if (t === 'roza') return '<svg width="86" height="125" viewBox="0 0 100 130"><path d="M14,14 L42,24 L14,38 Z M86,14 L58,24 L86,38 Z" fill="#ffb8d9"/><path d="M22,26 Q14,68 24,96 Q30,86 28,60 Z M78,26 Q86,68 76,96 Q70,86 72,60 Z" fill="#4b1d82"/><rect x="35" y="96" width="12" height="28" rx="4" fill="#4b1d82"/><rect x="53" y="96" width="12" height="28" rx="4" fill="#4b1d82"/><path d="M34,64 L66,64 L72,98 L64,93 L57,98 L50,93 L43,98 L36,93 L28,98 Z" fill="#4b1d82"/><circle cx="50" cy="64" r="5" fill="#e84393"/><ellipse cx="50" cy="43" rx="23" ry="20" fill="#fffaf5" stroke="#1e0a3c" stroke-width="2"/><circle cx="59" cy="44" r="5.5" fill="#6b1111"/><circle cx="59" cy="44" r="2.8" fill="#111"/><path d="M25,42 Q26,15 50,15 Q74,15 75,42 L68,32 L62,42 L54,28 L42,52 L28,44 Z" fill="#4b1d82"/></svg>';
+    if (t === 'luniel') return '<svg width="86" height="125" viewBox="0 0 100 130"><path d="M22,38 Q12,56 18,62 Q26,68 35,64 Q44,68 50,64 Q56,68 65,64 Q74,68 82,62 Q88,56 78,38 Z" fill="#8c52ff"/><rect x="36" y="92" width="11" height="28" rx="5" fill="#7c3aed"/><rect x="53" y="92" width="11" height="28" rx="5" fill="#7c3aed"/><path d="M35,64 L22,78 L12,72 L16,88 L30,86 L38,72 Z M65,64 L78,78 L88,72 L84,88 L70,86 L62,72 Z" fill="#d1d5db"/><path d="M36,62 L64,62 L70,94 Q50,98 30,94 Z" fill="#d1d5db"/><ellipse cx="50" cy="41" rx="22" ry="19" fill="#c084fc" stroke="#5e2ca5" stroke-width="2"/><path d="M25,38 Q22,16 50,16 Q78,16 75,38 Q66,30 58,34 Q50,40 42,32 Q32,34 25,38 Z" fill="#8c52ff"/><circle cx="40" cy="43" r="4" fill="#6b21a8"/><circle cx="60" cy="43" r="4" fill="#6b21a8"/></svg>';
+    if (t === 'tancor') return '<svg width="86" height="125" viewBox="0 0 100 130"><rect x="36" y="92" width="11" height="32" rx="4" fill="#111"/><rect x="53" y="92" width="11" height="32" rx="4" fill="#111"/><path d="M35,64 L24,84 L32,88 L38,72 Z M65,64 L76,84 L68,88 L62,72 Z" fill="#111"/><path d="M34,62 L66,62 L70,96 L30,96 Z" fill="#111"/><ellipse cx="50" cy="40" rx="23" ry="21" fill="#b2bec3" stroke="#2d3436" stroke-width="2"/><circle cx="40" cy="43" r="4.5" fill="#2d3436"/><circle cx="60" cy="43" r="4.5" fill="#2d3436"/><path d="M47,52 Q50,49 53,52" fill="none" stroke="#111" stroke-width="1.8"/></svg>';
+    if (t === 'lilu') return '<svg width="86" height="125" viewBox="0 0 100 130"><path d="M16,22 Q6,10 24,8 Q38,10 38,24 Z" fill="#e68a38"/><path d="M32,84 Q10,82 14,106 Q26,100 36,94 Z" fill="#e68a38"/><rect x="37" y="94" width="10" height="24" rx="4" fill="#fff"/><rect x="53" y="94" width="10" height="24" rx="4" fill="#fff"/><path d="M32,86 L68,86 L72,98 L28,98 Z" fill="#3498db"/><path d="M35,62 L65,62 L68,88 L32,88 Z" fill="#4a3728"/><ellipse cx="50" cy="40" rx="23" ry="20" fill="#f7d3ba" stroke="#2d3436" stroke-width="2"/><path d="M26,38 Q26,14 50,14 Q74,14 74,38 L64,28 L56,38 L50,24 L44,38 L36,28 Z" fill="#e68a38"/><rect x="20" y="20" width="11" height="26" rx="5" fill="#7f4f24"/><rect x="69" y="20" width="11" height="26" rx="5" fill="#7f4f24"/><path d="M36,41 Q40,48 44,41 M56,41 Q60,48 64,41" fill="none" stroke="#111" stroke-width="2.5"/></svg>';
+    if (t === 'dessa') return '<svg width="86" height="130" viewBox="0 0 100 155"><path d="M30,18 Q6,10 10,44 Q14,68 32,74 L24,96 Q38,84 40,62 Z" fill="#f5f6fa" stroke="#1e1e1e" stroke-width="2"/><path d="M36,96 L48,96 L47,146 L32,146 Z M52,96 L64,96 L68,146 L53,146 Z" fill="#2d3436"/><path d="M36,60 L24,116 L38,126 L44,60 Z M64,60 L76,116 L62,126 L56,60 Z" fill="#fff" stroke="#1e1e1e" stroke-width="2"/><ellipse cx="50" cy="36" rx="23" ry="19" fill="#fff" stroke="#1e1e1e" stroke-width="2"/><rect x="27" y="34" width="8" height="22" rx="4" fill="#74b9ff"/><rect x="65" y="34" width="8" height="22" rx="4" fill="#a29bfe"/><path d="M26,34 Q26,12 50,14 Q74,12 74,34 L64,28 L56,36 L50,24 L44,36 L36,28 Z" fill="#fff" stroke="#1e1e1e" stroke-width="2"/><circle cx="40" cy="38" r="4.5" fill="#174c4f"/><circle cx="60" cy="38" r="4.5" fill="#174c4f"/></svg>';
+    if (t === 'nika') return '<svg width="86" height="125" viewBox="0 0 100 130"><polygon points="24,38 28,12 44,28" fill="#fff" stroke="#2d3436" stroke-width="2"/><polygon points="76,38 72,12 56,28" fill="#fff" stroke="#2d3436" stroke-width="2"/><path d="M34,64 L66,64 L72,112 L28,112 Z" fill="#fff" stroke="#2d3436" stroke-width="2"/><path d="M35,62 L18,98 L34,108 L46,74 L46,62 Z M65,62 L82,98 L66,108 L54,74 L54,62 Z" fill="#23252a"/><rect x="22" y="106" width="56" height="14" rx="7" fill="#fff" stroke="#2d3436" stroke-width="2"/><ellipse cx="50" cy="44" rx="25" ry="20" fill="#fff" stroke="#2d3436" stroke-width="2"/><circle cx="40" cy="43" r="4.5" fill="#3498db"/><circle cx="60" cy="43" r="4.5" fill="#3498db"/></svg>';
+    if (t === 'alina') return '<svg width="86" height="125" viewBox="0 0 100 130"><path d="M20,30 Q12,85 22,115 L78,115 Q88,85 80,30 Z" fill="#d3793c" stroke="#2d3436" stroke-width="2"/><path d="M32,90 L68,90 L74,104 L26,104 Z" fill="#0984e3"/><rect x="35" y="68" width="30" height="24" rx="6" fill="#fd79a8"/><ellipse cx="50" cy="44" rx="25" ry="22" fill="#f7d3ba" stroke="#2d3436" stroke-width="2"/><path d="M24,42 Q26,16 50,16 Q74,16 76,42 Z" fill="#d3793c"/><circle cx="39" cy="45" r="6" fill="#2d3436"/><circle cx="61" cy="45" r="6" fill="#2d3436"/></svg>';
+    if (t === 'yana') return '<svg width="86" height="125" viewBox="0 0 100 130"><rect x="37" y="66" width="26" height="36" rx="10" fill="#ffeaa7"/><circle cx="50" cy="42" r="23" fill="#fdcb6e"/><circle cx="40" cy="43" r="6" fill="#2d3436"/><path d="M55,43 Q61,38 67,43" fill="none" stroke="#2d3436" stroke-width="2.5"/></svg>';
+    if (t === 'mikuel') return '<svg width="86" height="125" viewBox="0 0 100 130"><rect x="18" y="34" width="14" height="65" rx="7" fill="#81ecec"/><rect x="68" y="34" width="14" height="65" rx="7" fill="#81ecec"/><path d="M35,68 L65,68 L72,98 L28,98 Z" fill="#2d3436"/><ellipse cx="50" cy="44" rx="25" ry="22" fill="#dff9fb"/><circle cx="39" cy="45" r="7" fill="#006266"/><circle cx="61" cy="45" r="7" fill="#006266"/></svg>';
+    if (t === 'lumiel') return '<svg width="86" height="125" viewBox="0 0 100 130"><rect x="37" y="66" width="26" height="36" rx="11" fill="#0984e3"/><circle cx="50" cy="43" r="22" fill="#74b9ff"/><circle cx="40" cy="44" r="6" fill="#0a3d62"/><circle cx="60" cy="44" r="6" fill="#0a3d62"/></svg>';
+    if (t === 'quartz') return '<svg width="86" height="125" viewBox="0 0 100 130"><ellipse cx="26" cy="86" rx="16" ry="12" fill="#ff7675"/><rect x="38" y="66" width="24" height="36" rx="10" fill="#d63031"/><circle cx="50" cy="43" r="22" fill="#ff7675"/><circle cx="40" cy="44" r="6" fill="#b33939"/><circle cx="60" cy="44" r="6" fill="#b33939"/></svg>';
+    return '<svg width="90" height="130" viewBox="0 0 100 130"><polygon points="28,26 34,10 44,22" fill="#d63031"/><polygon points="72,26 66,10 56,22" fill="#d63031"/><path d="M32,88 L68,88 L74,98 L26,98 Z" fill="#fff"/><rect x="35" y="64" width="30" height="25" rx="6" fill="#2d3436"/><circle cx="50" cy="42" r="23" fill="#d63031"/><circle cx="40" cy="43" r="5" fill="#fff"/><circle cx="60" cy="43" r="5" fill="#fff"/></svg>';
+  }
+
+  function renderScene() {
+    const sc = document.getElementById('scene'), w = document.getElementById('world-objects'), act = document.getElementById('floating-actions'), ln = document.getElementById('loc-name');
+    document.getElementById('katya-svg').innerHTML = katyaSVG();
+    const kEl = document.getElementById('katya'); kEl.style.left = state.katyaX + '%'; kEl.style.top = state.katyaY + '%';
+    w.innerHTML = ''; act.innerHTML = '';
+    if (state.loc === 'home') {
+      sc.className = state.roomTheme; ln.textContent = 'Комната Кати';
+      w.innerHTML = '<div class="prop" style="left:3%;top:54%;" onclick="lieDown()">' + furnSVG('bed') + '<div class="prop-label">Кровать</div></div>' +
+        '<div class="prop" style="left:39%;top:43%;" onclick="showBubble(\'С Новым Годом! Огоньки горят! 🎄✨\')">' + furnSVG('xmasTree') + '<div class="prop-label">Ёлочка</div></div>' +
+        '<div class="prop" style="right:3%;top:45%;" onclick="openModal(\'wardrobe\')">' + furnSVG('wardrobe') + '<div class="prop-label">Шкаф</div></div>' +
+        '<div class="prop" style="right:25%;top:62%;" onclick="openModal(\'backpack\')"><div style="font-size:32px;">🎒</div><div class="prop-label">Рюкзак</div></div>';
+            act.innerHTML = '<button class="act-btn" onclick="openModal(\'wardrobe\')">👗 Гардероб</button><button class="act-btn" onclick="goLocation(\'bathroom\')">🛁 Ванная</button><button class="act-btn" onclick="openModal(\'repair\')">🎨 Ремонт</button><button class="act-btn" onclick="lieDown()">🛌 Лечь</button><button class="act-btn" onclick="openModal(\'phone\')">📱 Игры</button>';
+    } else if (state.loc === 'bathroom') {
+      sc.className = 'bg-bathroom'; ln.textContent = 'Ванная комната';
+      w.innerHTML = '<div class="prop" style="left:6%;top:52%;" onclick="takeBath()">' + furnSVG('bath') + '<div class="prop-label">Ванна с пеной</div></div>' +
+        '<div class="prop" style="right:10%;top:42%;" onclick="washFace()">' + furnSVG('sink') + '<div class="prop-label">Раковина</div></div>';
+      act.innerHTML = '<button class="act-btn" onclick="takeBath()">🛁 Искупаться</button><button class="act-btn" onclick="washFace()">🪥 Почистить зубы</button><button class="act-btn" onclick="goLocation(\'home\')">🏠 В комнату</button>';
+    } else if (state.loc === 'street') {
+      sc.className = 'bg-street'; ln.textContent = 'Улица и Большой ТЦ';
+      w.innerHTML = '<div style="position:absolute;top:14%;left:15%;font-size:34px;">☁️</div><div style="position:absolute;top:12%;right:18%;font-size:38px;">☁️</div>' +
+        '<div class="prop" style="left:2%;top:36%;">' + furnSVG('tree') + '</div>' +
+        '<div class="prop" style="right:2%;top:36%;">' + furnSVG('tree') + '</div>' +
+        '<div class="prop" style="left:26%;top:24%;" onclick="openModal(\'mall\',\'outfits\')">' + furnSVG('mall') + '<div class="prop-label">Торговый Центр</div></div>' +
+        '<div style="position:absolute;top:83%;left:8%;right:8%;height:8px;background:repeating-linear-gradient(to right,#fff 0,#fff 28px,transparent 28px,transparent 52px);"></div>';
+      addFriend('roza', 'Роза', 22, 68); addFriend('tancor', 'Танцор', 78, 68);
+      act.innerHTML = '<button class="act-btn" onclick="openModal(\'mall\',\'outfits\')">🛍️ Магазин ТЦ</button><button class="act-btn" onclick="goLocation(\'kitchen\')">🍳 На кухню</button><button class="act-btn" onclick="openModal(\'phone\')">📱 Игры</button>';
+    } else if (state.loc === 'kitchen') {
+      sc.className = 'bg-kitchen'; ln.textContent = 'Кухня Кати';
+      w.innerHTML = '<div class="prop" style="left:10%;top:42%;" onclick="eatMeal(\'Каша\',25)">' + furnSVG('fridge') + '<div class="prop-label">Холодильник</div></div><div class="prop" style="right:10%;top:54%;" onclick="eatMeal(\'Блинчики\',25)">' + furnSVG('table') + '<div class="prop-label">Стол</div></div>';
+      act.innerHTML = '<button class="act-btn" onclick="openModal(\'cakeGame\')">🎂 Печь тортик</button><button class="act-btn" onclick="eatMeal(\'Завтрак\',25)">🥞 Покушать</button><button class="act-btn" onclick="openModal(\'phone\')">📱 Игры</button>';
+    } else if (state.loc === 'yard') {
+      sc.className = 'bg-yard'; ln.textContent = 'Площадка у дома';
+      w.innerHTML = '<div class="prop" style="left:10%;top:36%;" onclick="swingAct()">' + furnSVG('swing') + '<div class="prop-label">Качели</div></div>';
+      addFriend('nika', 'Ника', 36, 66); addFriend('luniel', 'Люниэль', 76, 66);
+      act.innerHTML = '<button class="act-btn" onclick="swingAct()">🛝 Качаться</button><button class="act-btn" onclick="openModal(\'jumpGame\')">🦘 Прыжки</button><button class="act-btn" onclick="openModal(\'stars\')">⭐ Звёзды</button>';
+    } else if (state.loc === 'school') {
+      sc.className = 'bg-school'; ln.textContent = 'Школьный класс';
+      w.innerHTML = '<div class="prop" style="left:4%;top:30%;" onclick="openModal(\'erika\')">' + furnSVG('desk') + '<div class="prop-label">Стол Эрики</div></div>' +
+        '<div class="prop" style="left:28%;top:42%;">' + furnSVG('desk') + '</div>' +
+        '<div class="prop" style="left:52%;top:42%;">' + furnSVG('desk') + '</div>' +
+        '<div class="prop" style="left:76%;top:42%;">' + furnSVG('desk') + '</div>' +
+        '<div class="prop" style="left:28%;top:64%;">' + furnSVG('desk') + '</div>' +
+        '<div class="prop" style="left:54%;top:64%;" onclick="openModal(\'homework\')">' + furnSVG('desk') + '<div class="prop-label">Парта Кати</div></div>' +
+        '<div class="prop" style="left:78%;top:64%;">' + furnSVG('desk') + '</div>';
+      addFriend('erika', 'Эрика', 14, 46); addFriend('ulya', 'Уля', 32, 38); addFriend('dessa', 'Десса', 56, 38); addFriend('mikuel', 'Микуэль', 80, 38);
+      addFriend('lilu', 'Лилу', 32, 60); addFriend('alina', 'Алина', 82, 60); addFriend('quartz', 'Кварц', 14, 70);
+      act.innerHTML = '<button class="act-btn" onclick="openModal(\'homework\')">📝 Уроки</button><button class="act-btn" onclick="openModal(\'erika\')">👩‍🏫 Эрика</button><button class="act-btn" onclick="openModal(\'phone\')">📱 Игры</button>';
+    } else if (state.loc === 'excursion') {
+      sc.className = 'bg-excursion'; ln.textContent = 'Экскурсия в Парк';
+      addFriend('yana', 'Яна', 26, 56); addFriend('lumiel', 'Люмиэль', 76, 62);
+      act.innerHTML = '<button class="act-btn" onclick="openModal(\'photoBooth\')">📸 Фотобудка</button><button class="act-btn" onclick="openModal(\'jumpGame\')">🦘 Прыжки</button><button class="act-btn" onclick="goLocation(\'home\')">🏠 Домой</button>';
+    }
+    document.getElementById('st-food').textContent = state.food; document.getElementById('st-fun').textContent = state.fun; document.getElementById('st-energy').textContent = state.energy; document.getElementById('st-money').textContent = state.money;
+    save();
+  }
+
+  function addFriend(id, name, x, y) {
+    const d = document.createElement('div'); d.className = 'character'; d.style.left = x + '%'; d.style.top = y + '%';
+    d.innerHTML = '<div class="char-name">' + name + '</div>' + friendSVG(id);
+    d.onclick = () => { document.getElementById('talk-target').textContent = name; document.getElementById('talk-popup').classList.add('show'); };
+    document.getElementById('world-objects').appendChild(d);
+  }
+
+  function goLocation(loc, btn) {
+    state.loc = loc; state.lying = false;
+    if (btn) { document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+    closeModal(); closeTalk(); renderScene();
+  }
+
+  const scEl = document.getElementById('scene'), kEl = document.getElementById('katya');
+  let drag = false, sx = 0, sy = 0;
+  scEl.onpointerdown = e => { if (!e.target.closest('button') && !e.target.closest('.prop') && !e.target.closest('.talk-popup')) { drag = false; sx = e.clientX; sy = e.clientY; } };
+  scEl.onpointermove = e => {
+    if (!sx && !sy) return;
+    if (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8) drag = true;
+    if (!drag) return;
+    const r = scEl.getBoundingClientRect();
+    state.katyaX = Math.max(12, Math.min(88, ((e.clientX - r.left) / r.width) * 100));
+    state.katyaY = Math.max(38, Math.min(82, ((e.clientY - r.top) / r.height) * 100));
+    kEl.style.left = state.katyaX + '%'; kEl.style.top = state.katyaY + '%';
+  };
+  scEl.onpointerup = () => { if (drag) save(); sx = 0; sy = 0; drag = false; };
+
+  function closeTalk() { document.getElementById('talk-popup').classList.remove('show'); }
+  function sendTalk() {
+    const i = document.getElementById('talk-input'), t = i.value.trim(); if (!t) return;
+    document.getElementById('talk-reply').textContent = document.getElementById('talk-target').textContent + ': "' + t + '" — супер! 💖';
+    i.value = '';
+  }
+  function showBubble(t) { const b = document.createElement('div'); b.className = 'char-bubble'; b.textContent = t; kEl.appendChild(b); setTimeout(() => b.remove(), 2200); }
+  function lieDown() { state.lying = !state.lying; kEl.classList.toggle('lying', state.lying); if (state.lying) showBubble('Отдыхаю 😌💤'); }
+  function takeBath() { state.energy = Math.min(100, state.energy + 25); state.fun = Math.min(100, state.fun + 15); showBubble('Буль-буль! Тёплая пенка! 🛁🫧'); renderScene(); }
+  function washFace() { state.energy = Math.min(100, state.energy + 10); showBubble('Умылась и почистила зубки! ✨🪥'); renderScene(); }
+  function swingAct() { state.fun = Math.min(100, state.fun + 15); showBubble('Уиии! Качели! ✨'); renderScene(); }
+  function eatMeal(n, v) { state.food = Math.min(100, state.food + v); showBubble('Ням! ' + n); renderScene(); }
+  function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+  const oNames = { default: '💙 Платье', school: '🎀 Форма', dino: '🦖 Динозавр', xmas: '🎅 Новогодний', princess: '👑 Принцесса', cat: '🐱 Кошечка', unicorn: '🦄 Единорог' };
+  function openModal(t, sub) {
+    const m = document.getElementById('modal'), c = document.getElementById('modal-content'); m.classList.add('open');
+    if (t === 'map') c.innerHTML = '<div class="modal-header"><span>🗺️ Карта</span><button class="close-btn" onclick="closeModal()">✕</button></div><button class="act-btn" style="background:#ffeaa7;padding:10px;" onclick="goLocation(\'home\')">🏠 Поехать домой</button><div class="grid-2"><div class="item-card" onclick="openModal(\'mall\',\'outfits\')">🏬 Магазин ТЦ</div><div class="item-card" onclick="goLocation(\'street\')">🌳 Улица</div><div class="item-card" onclick="goLocation(\'school\')">🏫 Школа</div><div class="item-card" onclick="goLocation(\'yard\')">🛝 Площадка</div><div class="item-card" onclick="goLocation(\'excursion\')">🚌 Экскурсия</div><div class="item-card" onclick="goLocation(\'kitchen\')">🍳 Кухня</div><div class="item-card" onclick="goLocation(\'bathroom\')">🛁 Ванная</div></div>';
+    else if (t === 'mall') renderMall(sub || 'outfits');
+    else if (t === 'wardrobe') c.innerHTML = '<div class="modal-header"><span>👗 Гардероб</span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="grid-2">' + state.ownedOutfits.map(id => '<div class="item-card" onclick="state.outfit=\'' + id + '\';closeModal();renderScene()">' + oNames[id] + '</div>').join('') + '</div>';
+    else if (t === 'repair') c.innerHTML = '<div class="modal-header"><span>🎨 Ремонт</span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="grid-2"><div class="item-card" onclick="state.roomTheme=\'bg-home-pink\';closeModal();renderScene()">🌸 Розовая</div><div class="item-card" onclick="state.roomTheme=\'bg-home-blue\';closeModal();renderScene()">☁️ Голубая</div><div class="item-card" onclick="state.roomTheme=\'bg-home-xmas\';closeModal();renderScene()">🎄 Новогодняя</div></div>';
+    else if (t === 'backpack') c.innerHTML = '<div class="modal-header"><span>🎒 Рюкзак и Комната</span><button class="close-btn" onclick="closeModal()">✕</button></div><b>Рюкзак:</b><div class="grid-2">' + state.backpackItems.map((x,i) => '<div class="item-card" onclick="state.roomItems.push(state.backpackItems.splice('+i+',1)[0]);openModal(\'backpack\')">' + x + '</div>').join('') + '</div><b>Комната:</b><div class="grid-2">' + state.roomItems.map((x,i) => '<div class="item-card" onclick="state.backpackItems.push(state.roomItems.splice('+i+',1)[0]);openModal(\'backpack\')">' + x + '</div>').join('') + '</div>';
+    else if (t === 'homework') c.innerHTML = '<div class="modal-header"><span>📚 Уроки</span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="grid-2"><div class="item-card" onclick="doSubj(\'Математика: 7+8=15 (5+)\')">➗ Математика</div><div class="item-card" onclick="doSubj(\'Русский: Классная работа (5+)\')">✍️ Русский</div></div><div id="nb"></div>';
+    else if (t === 'erika') c.innerHTML = '<div class="modal-header"><span>👩‍🏫 Эрика</span><button class="close-btn" onclick="closeModal()">✕</button></div><button class="act-btn" onclick="openModal(\'homework\')">📓 Сдать задание</button>';
+    else if (t === 'cakeGame') { cakeLayers = ['🍰 Корж']; renderCake(); }
+    else if (t === 'photoBooth') renderPhoto();
+    else if (t === 'jumpGame') startJumpGame();
+    else if (t === 'stars') startStarsGame();
+    else if (t === 'phone') renderPhone('home');
+  }
+
+  let cakeLayers = ['🍰 Корж'];
+  function renderCake() {
+    document.getElementById('modal-content').innerHTML = '<div class="modal-header"><span>🎂 Приготовь тортик</span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="cake-preview">' + cakeLayers.join(' ') + '</div><div class="grid-2"><div class="item-card" onclick="if(cakeLayers.length<6)cakeLayers.push(\'🍦 Крем\');renderCake()">🍦 Крем</div><div class="item-card" onclick="if(cakeLayers.length<6)cakeLayers.push(\'🍓 Клубника\');renderCake()">🍓 Клубника</div><div class="item-card" onclick="if(cakeLayers.length<6)cakeLayers.push(\'🍫 Шоколад\');renderCake()">🍫 Шоколад</div><div class="item-card" onclick="if(cakeLayers.length<6)cakeLayers.push(\'🕯️ Свечка\');renderCake()">🕯️ Свечка</div></div><button class="act-btn" style="background:#55efc4;padding:10px;" onclick="state.food=Math.min(100,state.food+35);state.money+=20;closeModal();renderScene();showBubble(\'Вкусный тортик! 🎂\')">😋 Съесть (+20 ₽)</button>';
+  }
+
+  function renderPhoto() {
+    document.getElementById('modal-content').innerHTML = '<div class="modal-header"><span>📸 Фотобудка</span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="photo-booth"><div style="font-size:34px;">👧🏻👧🏼🐱🌈✨</div><b>Фото с друзьями!</b></div><button class="act-btn" style="background:#ffeaa7;" onclick="state.photos.unshift(\'📸 Снимок на память!\');state.money+=15;renderScene();renderPhoto()">📸 Сделать фото (+15 ₽)</button><div style="font-size:12px;">' + state.photos.join('<br/>') + '</div>';
+  }
+
+  function startJumpGame() {
+    let score = 0, y = 0, vy = 0, ox = 290;
+    const stump = '<svg width="34" height="30" viewBox="0 0 34 30"><rect x="6" y="8" width="22" height="20" rx="3" fill="#8d5b4c" stroke="#2d3436" stroke-width="2"/><ellipse cx="17" cy="8" rx="11" ry="4" fill="#deb887" stroke="#2d3436" stroke-width="2"/><circle cx="26" cy="22" r="4" fill="#fd79a8"/></svg>';
+    document.getElementById('modal-content').innerHTML = '<div class="modal-header"><span>🦘 Прыжки Кати: <b id="jsc">0</b></span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="jump-arena" id="jbox"><div id="jk" style="position:absolute;left:24px;bottom:54px;transform:scale(0.55);transform-origin:bottom left;">' + katyaSVG() + '</div><div id="jo" style="position:absolute;left:290px;bottom:58px;">' + stump + '</div><div style="position:absolute;top:8px;left:10px;color:#fff;font-weight:bold;font-size:12px;">Нажимай, чтобы Катя прыгала!</div></div>';
+    const box = document.getElementById('jbox');
+    box.onpointerdown = () => { if (y === 0) vy = 14; };
+    const loop = setInterval(() => {
+      if (!document.getElementById('jbox')) return clearInterval(loop);
+      y += vy; if (y > 0) vy -= 1.2; else { y = 0; vy = 0; }
+      ox -= 6; if (ox < -35) { ox = 310; score++; state.money += 5; renderScene(); if (document.getElementById('jsc')) document.getElementById('jsc').textContent = score; }
+      document.getElementById('jk').style.bottom = (54 + y) + 'px';
+      document.getElementById('jo').style.left = ox + 'px';
+      if (ox > 32 && ox < 66 && y < 26) { clearInterval(loop); alert('Ой, споткнулась! Счёт: ' + score + ' (+' + (score*5) + ' ₽)'); closeModal(); }
+    }, 30);
+  }
+
+  function startStarsGame() {
+    let sc = 0;
+    document.getElementById('modal-content').innerHTML = '<div class="modal-header"><span>⭐ Звёзды: <b id="sc">0</b></span><button class="close-btn" onclick="closeModal()">✕</button></div><div id="sbox" style="height:240px;background:#091540;border-radius:14px;position:relative;overflow:hidden;"></div>';
+    const box = document.getElementById('sbox'), sp = setInterval(() => {
+      if (!document.getElementById('sbox')) return clearInterval(sp);
+      const s = document.createElement('div'); s.textContent = '⭐'; s.style.cssText = 'position:absolute;font-size:30px;top:0;left:' + (10 + Math.random()*75) + '%;'; box.appendChild(s);
+      let top = 0; const f = setInterval(() => { top += 5; s.style.top = top + 'px'; if (top > 220) { clearInterval(f); s.remove(); } }, 30);
+      s.onpointerdown = () => { clearInterval(f); s.remove(); sc++; state.money += 5; renderScene(); if (document.getElementById('sc')) document.getElementById('sc').textContent = sc; };
+    }, 650);
+  }
+
+  function renderMall(tab) {
+    const c = document.getElementById('modal-content');
+    let b = tab === 'outfits' ? '<div class="grid-2"><div class="item-card" onclick="buyO(\'princess\',60)">👑 Принцесса 60₽</div><div class="item-card" onclick="buyO(\'cat\',50)">🐱 Кошечка 50₽</div><div class="item-card" onclick="buyO(\'unicorn\',70)">🦄 Единорог 70₽</div></div>' : tab === 'food' ? '<div class="grid-2"><div class="item-card" onclick="buyF(\'Пончик 🍩\',25,20)">🍩 Пончик 25₽</div><div class="item-card" onclick="buyF(\'Пицца 🍕\',40,35)">🍕 Пицца 40₽</div></div>' : '<div class="grid-2"><div class="item-card" onclick="buyT(\'🐰 Зайка\',45)">🐰 Зайка 45₽</div><div class="item-card" onclick="buyT(\'🦄 Пони\',65)">🦄 Пони 65₽</div></div>';
+    c.innerHTML = '<div class="modal-header"><span>🏬 Магазин (💰 ' + state.money + ' ₽)</span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="tab-row"><button class="tab-btn ' + (tab==='outfits'?'active':'') + '" onclick="renderMall(\'outfits\')">👗 Костюмы</button><button class="tab-btn ' + (tab==='food'?'active':'') + '" onclick="renderMall(\'food\')">🍔 Еда</button><button class="tab-btn ' + (tab==='toys'?'active':'') + '" onclick="renderMall(\'toys\')">🧸 Игрушки</button></div>' + b;
+  }
+  function buyO(id, cost) { if (state.ownedOutfits.includes(id)) { state.outfit = id; closeModal(); renderScene(); return; } if (state.money < cost) return alert('Мало монет!'); state.money -= cost; state.ownedOutfits.push(id); state.outfit = id; closeModal(); renderScene(); }
+  function buyF(n, cost, v) { if (state.money < cost) return alert('Мало монет!'); state.money -= cost; state.food = Math.min(100, state.food + v); closeModal(); renderScene(); showBubble('Съела: ' + n); }
+  function buyT(n, cost) { if (state.money < cost) return alert('Мало монет!'); state.money -= cost; state.roomItems.push(n); closeModal(); renderScene(); showBubble('Купила игрушку: ' + n); }
+  function doSubj(txt) { document.getElementById('nb').innerHTML = '<div class="notebook-sheet">' + txt + '<div class="writing-hand">✍️</div></div>'; state.money += 30; renderScene(); }
+
+  let melodyIdx = 0;
+  function renderPhone(tab) {
+    const c = document.getElementById('modal-content');
+    if (tab === 'home') c.innerHTML = '<div class="phone-frame"><div style="display:flex;justify-content:space-between;"><span>📱 Телефон и Мини-игры</span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="phone-screen" style="padding:12px;justify-content:center;gap:8px;"><div class="item-card" style="background:#25D366;color:#fff;" onclick="renderPhone(\'wa\')">💬 WhatsApp (Все друзья)</div><div class="item-card" style="background:#a29bfe;color:#fff;" onclick="renderPhone(\'melody\')">🎼 Угадай мелодию (+25 ₽)</div><div class="item-card" style="background:#00b894;color:#fff;" onclick="openModal(\'jumpGame\')">🦘 Прыжки Кати (+5 ₽)</div><div class="item-card" style="background:#fdcb6e;" onclick="openModal(\'stars\')">⭐ Поймай звёзды (+5 ₽)</div><div class="item-card" style="background:#111;color:#fff;" onclick="renderPhone(\'tt\')">🎵 TikTok</div></div></div>';
+    else if (tab === 'wa') {
+      const msgs = state.chats[state.activeChat] || [];
+      c.innerHTML = '<div class="phone-frame"><div style="display:flex;justify-content:space-between;"><button onclick="renderPhone(\'home\')">◀</button><span>💬 WhatsApp</span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="phone-screen"><div style="display:flex;gap:4px;overflow-x:auto;padding:5px;background:#075e54;">' + Object.keys(state.chats).map(n => '<button onclick="state.activeChat=\'' + n + '\';renderPhone(\'wa\')" style="white-space:nowrap;border:none;border-radius:8px;padding:4px 8px;font-size:11px;background:' + (state.activeChat===n?'#25D366':'#128c7e') + ';color:#fff;">' + n + '</button>').join('') + '</div><div class="chat-box">' + msgs.map(m => '<div class="msg ' + (m.from==='Катя'?'me':'other') + '"><b>' + m.from + ':</b> ' + m.text + '</div>').join('') + '</div><div class="chat-input-row"><input id="wain" placeholder="Написать..."/><button onclick="sendWA()" style="background:#25D366;color:#fff;border:none;border-radius:10px;padding:6px;">➤</button></div></div></div>';
+    } else if (tab === 'melody') {
+      const q = melodyQuiz[melodyIdx % melodyQuiz.length];
+      c.innerHTML = '<div class="phone-frame"><div style="display:flex;justify-content:space-between;"><button onclick="renderPhone(\'home\')">◀</button><span>🎼 Угадай мелодию</span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="phone-screen" style="padding:14px;gap:10px;justify-content:center;"><div style="background:#dfe6e9;padding:12px;border-radius:12px;font-weight:bold;text-align:center;">' + q.notes + '</div>' + q.options.map((opt, idx) => '<div class="item-card" onclick="checkMelody(' + idx + ')">' + opt + '</div>').join('') + '<div id="mres" style="text-align:center;font-weight:bold;color:#00b894;"></div></div></div>';
+    } else c.innerHTML = '<div class="phone-frame"><div style="display:flex;justify-content:space-between;"><button onclick="renderPhone(\'home\')">◀</button><span>🎵 TikTok</span><button class="close-btn" onclick="closeModal()">✕</button></div><div class="phone-screen"><div class="tiktok-card" style="background:#6c5ce7;"><div style="font-size:44px;">💃✨</div><b>@katya_cute</b><p>У нас появилась ванная комната и прыжки Кати!</p></div></div></div>';
+  }
+  function checkMelody(idx) {
+    const q = melodyQuiz[melodyIdx % melodyQuiz.length];
+    if (idx === q.answer) { state.money += 25; renderScene(); document.getElementById('mres').textContent = 'Верно! +25 ₽ 🎶'; setTimeout(() => { melodyIdx++; renderPhone('melody'); }, 800); }
+    else document.getElementById('mres').textContent = 'Попробуй ещё раз! 😊';
+  }
+  function sendWA() { const i = document.getElementById('wain'), t = i.value.trim(); if (!t) return; state.chats[state.activeChat].push({ from: 'Катя', text: t }); state.chats[state.activeChat].push({ from: 'Уля', text: 'Круто! "' + t + '" 🌈' }); renderPhone('wa'); }
+
+  renderScene();
 </script>
 </body>
 </html>
+
